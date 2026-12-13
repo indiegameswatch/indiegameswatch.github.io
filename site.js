@@ -25,8 +25,11 @@
     const base = hr.t + (hr.b - hr.t) * 0.5 + fs * 0.36;           // this title's baseline (centre of caps + half cap height)
     let out = '';
     if (innerWidth > 640)                                   // phones: the title wraps, so the banner layout doesn't fit
-      for (const [k, bx, by, rot] of B.symbols) {
-        const px = hr.l + (bx - tx) * S, py = base + (by - ty) * S;
+      // the banner is 2560 wide: repeat its layout left and right so the whole header is covered;
+      // a copied symbol too close to one already placed is skipped, so the seam doesn't crowd
+      for (const [k, bx0, by, rot] of [-1, 0, 1, 2].flatMap(c => B.symbols.map(([k, x, y, r]) => [k, x + 2560 * c, y, r]))
+             .filter((s, i, all) => !all.slice(0, i).some(o => Math.abs(o[1] - s[1]) < 70 && Math.abs(o[2] - s[2]) < 60))) {
+        const bx = bx0, px = hr.l + (bx - tx) * S, py = base + (by - ty) * S;
         if (px < -60 || px > W + 60 || py < -60 || py > HH + 60) continue;
         out += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${rot}) scale(${S.toFixed(3)})">${SH[k]}</g>`;
       }
