@@ -16,32 +16,27 @@
     if (!svg) return;
     const H = h.getBoundingClientRect(), W = H.width, HH = H.height;
     const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - H.left, t: r.top - H.top, r: r.right - H.left, b: r.bottom - H.top }; };
-    // keep clear of the round logo and the menu only; symbols may sit behind the title text
-    const keepOut = [[box(h.querySelector('.brand img')), 14], [box(h.querySelector('nav.links')), 14]];
-    const B = window.IGW_BANNER; if (!B) return;
-    // same layout as the YouTube banner: scale so the banner title matches this title, and put the banner title on this title
-    const hero = h.querySelector('.hero .ch'), hr = box(hero), fs = parseFloat(getComputedStyle(hero).fontSize);
-    const [tx, ty, tfs] = B.title, S = fs / tfs;
-    const base = hr.t + (hr.b - hr.t) * 0.5 + fs * 0.36;           // this title's baseline (centre of caps + half cap height)
+    // fun random scatter over the whole header, half the banner size; fixed seed so it looks the same every visit
+    const hero = h.querySelector('.hero .ch'), fs = parseFloat(getComputedStyle(hero).fontSize) || 44;
+    // half the banner size (banner title 84 -> this title); about one symbol per 66 x 66 px cell, never closer than 0.62 cell
+    const S = fs / 84 / 2, cell = 251 * S, minD = cell * 0.62, R = 43 * S, want = Math.round(W * HH / (cell * cell));
+    let seed = 20261213; const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const pts = [];
+    for (let tries = 0; tries < 8000 && pts.length < want; tries++) {
+      const x = R + 6 + rand() * (W - 2 * R - 12), y = R + 6 + rand() * (HH - 2 * R - 12);
+      if (pts.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < minD * minD)) continue;
+      pts.push([x, y]);
+    }
     let out = '';
-    if (innerWidth > 640)                                   // phones: the title wraps, so the banner layout doesn't fit
-      // the banner is 2560 wide: repeat its layout left and right so the whole header is covered;
-      // a copied symbol too close to one already placed is skipped, so the seam doesn't crowd
-      for (const [k, bx0, by, rot] of [-1, 0, 1, 2].flatMap(c => B.symbols.map(([k, x, y, r]) => [k, x + 2560 * c, y, r]))
-             .filter((s, i, all) => !all.slice(0, i).some(o => Math.abs(o[1] - s[1]) < 70 && Math.abs(o[2] - s[2]) < 60))) {
-        const bx = bx0, px = hr.l + (bx - tx) * S, py = base + (by - ty) * S;
-        if (px < -60 || px > W + 60 || py < -60 || py > HH + 60) continue;
-        out += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${rot}) scale(${S.toFixed(3)})">${SH[k]}</g>`;
-      }
+    for (const [x, y] of pts) {
+      const k = KEYS[Math.floor(rand() * KEYS.length)], spin = rand();
+      const rot = k === 'eye' ? Math.round((spin - .5) * 40) : Math.round(spin * 360);   // eyes stay near level so they read as eyes
+      out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${S.toFixed(3)})">${SH[k]}</g>`;
+    }
     svg.setAttribute('viewBox', `0 0 ${W} ${HH}`);
     svg.innerHTML = out;
-    // keep only symbols that are whole (measured outline, stroke included) and clear of the logo and the menu
-    const M = 6;                                         // outline is measured without the stroke (about 2.5 px), so keep 6 px
-    for (const g of [...svg.children]) {
-      const r = box(g);
-      if (r.l < M || r.t < M || r.r > W - M || r.b > HH - M) { g.remove(); continue; }
-      if (keepOut.some(([b, p]) => r.r > b.l - p && r.l < b.r + p && r.b > b.t - p && r.t < b.b + p)) g.remove();
-    }
+    // keep only whole symbols (measured outline; stroke is about 1.2 px at this size)
+    for (const g of [...svg.children]) { const r = box(g); if (r.l < 3 || r.t < 3 || r.r > W - 3 || r.b > HH - 3) g.remove(); }
   }
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(deco, 80); });
   document.fonts ? document.fonts.ready.then(deco) : addEventListener('load', deco);
