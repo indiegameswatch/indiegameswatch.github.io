@@ -11,28 +11,34 @@
     dot: '<circle r="16" fill="#ac1629"/>'
   };
   const KEYS = Object.keys(SH);
-  const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   function deco() {
     const h = document.querySelector('header'), svg = h && h.querySelector('.deco');
     if (!svg) return;
     const H = h.getBoundingClientRect(), W = H.width, HH = H.height;
     const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - H.left, t: r.top - H.top, r: r.right - H.left, b: r.bottom - H.top }; };
-    const keepOut = [[box(h.querySelector('.brand')), 56], [box(h.querySelector('nav.links')), 28]];
-    // same proportion to the title as on the YouTube banner: banner title 84, website title (read live) -> scale = title / 84
-    const title = parseFloat(getComputedStyle(h.querySelector('.hero')).fontSize) || 44;
-    const S = title / 84, R = 43 * S, M = 12, step = 150 * S, rand = rng(7);
+    // keep clear of the round logo and the menu only; symbols may sit behind the title text
+    const keepOut = [[box(h.querySelector('.brand img')), 14], [box(h.querySelector('nav.links')), 14]];
+    const B = window.IGW_BANNER; if (!B) return;
+    // same layout as the YouTube banner: scale so the banner title matches this title, and put the banner title on this title
+    const hero = h.querySelector('.hero .ch'), hr = box(hero), fs = parseFloat(getComputedStyle(hero).fontSize);
+    const [tx, ty, tfs] = B.title, S = fs / tfs;
+    const base = hr.t + (hr.b - hr.t) * 0.5 + fs * 0.36;           // this title's baseline (centre of caps + half cap height)
     let out = '';
-    for (let row = 0, y = step / 2; y < HH; row++, y += step * .8) {
-      for (let x = step / 2 + (row % 2 ? step / 2 : 0); x < W; x += step) {
-        const px = x + (rand() - .5) * 30, py = y + (rand() - .5) * 22;
-        const k = KEYS[Math.floor(rand() * KEYS.length)], rot = [0, -12, 12, 45][Math.floor(rand() * 4)];
-        if (px - R < M || px + R > W - M || py - R < M || py + R > HH - M) continue;
-        if (keepOut.some(([b, p]) => px + R > b.l - p && px - R < b.r + p && py + R > b.t - p && py - R < b.b + p)) continue;
-        out += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${rot}) scale(${S})">${SH[k]}</g>`;
+    if (innerWidth > 640)                                   // phones: the title wraps, so the banner layout doesn't fit
+      for (const [k, bx, by, rot] of B.symbols) {
+        const px = hr.l + (bx - tx) * S, py = base + (by - ty) * S;
+        if (px < -60 || px > W + 60 || py < -60 || py > HH + 60) continue;
+        out += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${rot}) scale(${S.toFixed(3)})">${SH[k]}</g>`;
       }
-    }
     svg.setAttribute('viewBox', `0 0 ${W} ${HH}`);
     svg.innerHTML = out;
+    // keep only symbols that are whole (measured outline, stroke included) and clear of the logo and the menu
+    const M = 6;                                         // outline is measured without the stroke (about 2.5 px), so keep 6 px
+    for (const g of [...svg.children]) {
+      const r = box(g);
+      if (r.l < M || r.t < M || r.r > W - M || r.b > HH - M) { g.remove(); continue; }
+      if (keepOut.some(([b, p]) => r.r > b.l - p && r.l < b.r + p && r.b > b.t - p && r.t < b.b + p)) g.remove();
+    }
   }
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(deco, 80); });
   document.fonts ? document.fonts.ready.then(deco) : addEventListener('load', deco);
