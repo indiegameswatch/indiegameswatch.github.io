@@ -147,7 +147,7 @@
       try {
         const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: d, headers: { Accept: 'application/json' } });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.success) { f.reset(); msg.textContent = `Sent! Thanks for sharing ${v('game') || 'your game'}. I read every one and reply if it fits.`; btn.textContent = 'Sent'; return; }
+        if (r.ok && j.success) { const g = v('game'); f.reset(); msg.textContent = `Sent! Thanks for sharing ${g || 'your game'}. I read every one and reply if it fits.`; btn.textContent = 'Sent'; return; }
         msg.textContent = `It didn't go through (${j.message || r.status}). Please try again in a minute.`;
       } catch { msg.textContent = 'No connection to the form service. Please try again in a minute.'; }
       btn.disabled = false; btn.textContent = 'Send my game';
