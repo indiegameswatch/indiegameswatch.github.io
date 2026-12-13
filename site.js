@@ -31,12 +31,16 @@
     for (const [x, y] of pts) {
       const k = KEYS[Math.floor(rand() * KEYS.length)], spin = rand();
       const rot = k === 'eye' ? Math.round((spin - .5) * 40) : Math.round(spin * 360);   // eyes stay near level so they read as eyes
-      out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${S.toFixed(3)})">${SH[k]}</g>`;
+      // slow floating loop: own size of circle (4-10 px), own pace (25-50 s), own starting point
+      const dx = (4 + rand() * 6).toFixed(1), dy = (4 + rand() * 6).toFixed(1), dur = (25 + rand() * 25).toFixed(1), at = (-rand() * 50).toFixed(1), tilt = Math.round(3 + rand() * 6);
+      out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="fl" style="--dx:${dx}px;--dy:${dy}px;--tl:${tilt}deg;animation-duration:${dur}s;animation-delay:${at}s">`
+           + `<g transform="rotate(${rot}) scale(${S.toFixed(3)})">${SH[k]}</g></g></g>`;
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${HH}`);
     svg.innerHTML = out;
     // keep only whole symbols (measured outline; stroke is about 1.2 px at this size)
-    for (const g of [...svg.children]) { const r = box(g); if (r.l < 3 || r.t < 3 || r.r > W - 3 || r.b > HH - 3) g.remove(); }
+    // measured with the float offset at its current point, so allow the full float range (10 px) plus 3 px
+    for (const g of [...svg.children]) { const r = box(g.querySelector('.fl > g')); if (r.l < 23 || r.t < 23 || r.r > W - 23 || r.b > HH - 23) g.remove(); }
   }
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(deco, 80); });
   document.fonts ? document.fonts.ready.then(deco) : addEventListener('load', deco);
