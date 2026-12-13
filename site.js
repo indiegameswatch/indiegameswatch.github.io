@@ -18,7 +18,9 @@
     const H = h.getBoundingClientRect(), W = H.width, HH = H.height;
     const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - H.left, t: r.top - H.top, r: r.right - H.left, b: r.bottom - H.top }; };
     const keepOut = [[box(h.querySelector('.brand')), 56], [box(h.querySelector('nav.links')), 28]];
-    const S = .62, R = 27, M = 12, step = 88, rand = rng(7);
+    // same proportion to the title as on the YouTube banner: banner title 84, website title (read live) -> scale = title / 84
+    const title = parseFloat(getComputedStyle(h.querySelector('.hero')).fontSize) || 44;
+    const S = title / 84, R = 43 * S, M = 12, step = 150 * S, rand = rng(7);
     let out = '';
     for (let row = 0, y = step / 2; y < HH; row++, y += step * .8) {
       for (let x = step / 2 + (row % 2 ? step / 2 : 0); x < W; x += step) {
