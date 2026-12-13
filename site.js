@@ -127,30 +127,30 @@
   }
   if (!reduce && chs.length) setTimeout(idle, document.documentElement.classList.contains('intro') ? 2600 : 1500);
 
-  /* ---- submit form: writes the email in the visitor's mail app, or copies it ---- */
-  const f = document.querySelector('form.form');
-  if (f && f.querySelector('.copy')) {
-    const to = f.dataset.u && f.dataset.d ? `${f.dataset.u}@${f.dataset.d}` : '';
-    const text = () => {
-      const v = n => (f.elements[n].value || '').trim();
-      return { subject: `Game submission: ${v('game')}`,
-        body: [`Game: ${v('game')}`, `Steam page: ${v('steam')}`, `Trailer or gameplay: ${v('trailer') || '-'}`,
-          `Demo (link or key): ${v('demo') || '-'}`, `Release: ${v('release') || '-'}`, '', `What makes it special:`, v('pitch'), '',
-          `From: ${v('name')}`, `Reply to: ${v('email')}`].join('\n') };
-    };
-    const msg = f.querySelector('.note.status');
-    f.addEventListener('submit', e => {
+  /* ---- submit form: sends through Web3Forms straight to the channel inbox; reply goes to the developer ---- */
+  const f = document.querySelector('form.form[data-key]');
+  if (f) {
+    const msg = f.querySelector('.note.status'), btn = f.querySelector('button[type=submit]');
+    f.addEventListener('submit', async e => {
       e.preventDefault();
-      if (!to) return;
-      const m = text();
-      location.href = `mailto:${to}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
-      msg.textContent = `Your email app should open with everything filled in. Nothing opened? Use "Copy the text" and send it to ${to}.`;
-    });
-    f.querySelector('.copy').addEventListener('click', async () => {
-      if (!f.reportValidity()) return;
-      const m = text();
-      try { await navigator.clipboard.writeText(`${m.subject}\n\n${m.body}`); msg.textContent = `Copied. Paste it into an email to ${to}.`; }
-      catch { msg.textContent = `Copying didn't work here. Please email ${to} directly.`; }
+      const v = n => (f.elements[n].value || '').trim();
+      const d = new FormData();
+      d.append('access_key', f.dataset.key);
+      d.append('subject', `Game submission: ${v('game')}`);
+      d.append('from_name', `${v('name')} (Indie Games Watch form)`);
+      d.append('email', v('email'));                       // Web3Forms uses this as the reply address
+      d.append('botcheck', f.elements.botcheck.checked ? '1' : '');
+      for (const [k, l] of [['game', 'Game'], ['release', 'Release date'], ['steam', 'Steam page'], ['trailer', 'Trailer or gameplay'],
+                            ['demo', 'Demo'], ['pitch', 'What makes it special'], ['name', 'Name or studio'], ['email', 'Email']])
+        d.append(l, v(k) || '-');
+      btn.disabled = true; btn.textContent = 'Sending…'; msg.textContent = '';
+      try {
+        const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: d, headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.success) { f.reset(); msg.textContent = `Sent! Thanks for sharing ${v('game') || 'your game'}. I read every one and reply if it fits.`; btn.textContent = 'Sent'; return; }
+        msg.textContent = `It didn't go through (${j.message || r.status}). Please try again in a minute.`;
+      } catch { msg.textContent = 'No connection to the form service. Please try again in a minute.'; }
+      btn.disabled = false; btn.textContent = 'Send my game';
     });
   }
 })();
