@@ -11,36 +11,99 @@
     dot: '<circle r="16" fill="#ac1629"/>'
   };
   const KEYS = Object.keys(SH);
+  /* Particles: each symbol floats slowly around its own home point, glides away from the mouse (or finger),
+     and is gently repelled by the logo, title, tagline and buttons. All forces are small, so it stays calm. */
+  const P = { mouseR: 120, mousePush: 0.55, wallGap: 14, wallPush: 0.09, spring: 0.012, damp: 0.90 };
+  let parts = [], walls = [], W = 0, HH = 0, mouse = null, raf = 0, visible = true, svgEl = null, S = 0;
+
+  function measureWalls(h, H) {
+    const rel = r => ({ l: r.left - H.left, t: r.top - H.top, r: r.right - H.left, b: r.bottom - H.top });
+    const img = h.querySelector('.brand img').getBoundingClientRect();
+    walls = [{ circle: true, x: img.left - H.left + img.width / 2, y: img.top - H.top + img.height / 2, rad: img.width / 2 }];
+    h.querySelectorAll('.hero .word, .tag, nav.links .nb').forEach(e => walls.push(rel(e.getBoundingClientRect())));
+  }
+
   function deco() {
-    const h = document.querySelector('header'), svg = h && h.querySelector('.deco');
-    if (!svg) return;
-    const H = h.getBoundingClientRect(), W = H.width, HH = H.height;
-    const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - H.left, t: r.top - H.top, r: r.right - H.left, b: r.bottom - H.top }; };
-    // fun random scatter over the whole header, half the banner size; fixed seed so it looks the same every visit
+    const h = document.querySelector('header'); svgEl = h && h.querySelector('.deco');
+    if (!svgEl) return;
+    const H = h.getBoundingClientRect(); W = H.width; HH = H.height;
+    measureWalls(h, H);
     const hero = h.querySelector('.hero .ch'), fs = parseFloat(getComputedStyle(hero).fontSize) || 44;
-    // half the banner size (banner title 84 -> this title); about one symbol per 66 x 66 px cell, never closer than 0.62 cell
-    const S = fs / 84 / 2, cell = 251 * S, minD = cell * 0.62, R = 43 * S, want = Math.round(W * HH / (cell * cell));
+    S = fs / 84 / 2;
+    const cell = 251 * S, minD = cell * 0.62, R = 43 * S + 3, want = Math.round(W * HH / (cell * cell));
     let seed = 20261213; const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    const pts = [];
-    for (let tries = 0; tries < 8000 && pts.length < want; tries++) {
-      const x = R + 6 + rand() * (W - 2 * R - 12), y = R + 6 + rand() * (HH - 2 * R - 12);
-      if (pts.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < minD * minD)) continue;
-      pts.push([x, y]);
+    const free = (x, y) => walls.every(w => w.circle ? Math.hypot(x - w.x, y - w.y) > w.rad + R + 4
+      : x < w.l - R - 4 || x > w.r + R + 4 || y < w.t - R - 4 || y > w.b + R + 4);
+    const homes = [];
+    for (let tries = 0; tries < 9000 && homes.length < want; tries++) {
+      const x = R + 10 + rand() * (W - 2 * R - 20), y = R + 10 + rand() * (HH - 2 * R - 20);
+      if (!free(x, y) || homes.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < minD * minD)) continue;
+      homes.push([x, y]);
     }
-    let out = '';
-    for (const [x, y] of pts) {
+    parts = homes.map(([x, y]) => {
       const k = KEYS[Math.floor(rand() * KEYS.length)], spin = rand();
-      const rot = k === 'eye' ? Math.round((spin - .5) * 40) : Math.round(spin * 360);   // eyes stay near level so they read as eyes
-      // slow floating loop: own size of circle (4-10 px), own pace (25-50 s), own starting point
-      const dx = (4 + rand() * 6).toFixed(1), dy = (4 + rand() * 6).toFixed(1), dur = (25 + rand() * 25).toFixed(1), at = (-rand() * 50).toFixed(1), tilt = Math.round(3 + rand() * 6);
-      out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="fl" style="--dx:${dx}px;--dy:${dy}px;--tl:${tilt}deg;animation-duration:${dur}s;animation-delay:${at}s">`
-           + `<g transform="rotate(${rot}) scale(${S.toFixed(3)})">${SH[k]}</g></g></g>`;
+      return { k, hx: x, hy: y, x, y, vx: 0, vy: 0, R,
+        rot: k === 'eye' ? (spin - .5) * 40 : spin * 360,
+        ax: 4 + rand() * 6, ay: 4 + rand() * 6, w: 2 * Math.PI / (25 + rand() * 25), ph: rand() * 2 * Math.PI, tilt: 3 + rand() * 6 };
+    });
+    svgEl.setAttribute('viewBox', `0 0 ${W} ${HH}`);
+    svgEl.innerHTML = parts.map(p => `<g>${SH[p.k]}</g>`).join('');
+    parts.forEach((p, i) => p.el = svgEl.children[i]);
+    draw(performance.now() / 1000);
+    if (!reduce && !raf) raf = requestAnimationFrame(tick);
+  }
+
+  function push(p) {                                   // gentle repel from the logo, title, tagline and buttons
+    for (const w of walls) {
+      let nx, ny, d;
+      if (w.circle) { const dx = p.x - w.x, dy = p.y - w.y, c = Math.hypot(dx, dy) || 1; d = c - w.rad - p.R; nx = dx / c; ny = dy / c; }
+      else {
+        const cx = Math.max(w.l, Math.min(p.x, w.r)), cy = Math.max(w.t, Math.min(p.y, w.b)), dx = p.x - cx, dy = p.y - cy, c = Math.hypot(dx, dy);
+        if (c > 0) { d = c - p.R; nx = dx / c; ny = dy / c; }
+        else {                                          // inside: leave by the nearest side
+          const o = [[p.x - w.l, -1, 0], [w.r - p.x, 1, 0], [p.y - w.t, 0, -1], [w.b - p.y, 0, 1]].sort((a, b) => a[0] - b[0])[0];
+          d = -o[0] - p.R; nx = o[1]; ny = o[2];
+        }
+      }
+      if (d < P.wallGap) { const f = (P.wallGap - d) * P.wallPush; p.vx += nx * f; p.vy += ny * f; }
     }
-    svg.setAttribute('viewBox', `0 0 ${W} ${HH}`);
-    svg.innerHTML = out;
-    // keep only whole symbols (measured outline; stroke is about 1.2 px at this size)
-    // measured with the float offset at its current point, so allow the full float range (10 px) plus 3 px
-    for (const g of [...svg.children]) { const r = box(g.querySelector('.fl > g')); if (r.l < 23 || r.t < 23 || r.r > W - 23 || r.b > HH - 23) g.remove(); }
+  }
+
+  function draw(t) {
+    for (const p of parts) {
+      const tl = Math.sin(p.w * t + p.ph) * p.tilt;
+      p.el.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(p.rot + tl).toFixed(1)}) scale(${S.toFixed(3)})`);
+    }
+  }
+
+  function tick(ms) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    const t = ms / 1000;
+    for (const p of parts) {
+      const tx = p.hx + Math.cos(p.w * t + p.ph) * p.ax, ty = p.hy + Math.sin(p.w * t + p.ph) * p.ay;   // slow loop
+      p.vx += (tx - p.x) * P.spring; p.vy += (ty - p.y) * P.spring;
+      if (mouse) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+        if (d < P.mouseR && d > 0.1) { const f = (1 - d / P.mouseR) ** 2 * P.mousePush; p.vx += dx / d * f; p.vy += dy / d * f; }
+      }
+      push(p);
+      p.vx *= P.damp; p.vy *= P.damp;
+      p.x = Math.max(p.R, Math.min(W - p.R, p.x + p.vx));                 // always whole inside the header
+      p.y = Math.max(p.R, Math.min(HH - p.R, p.y + p.vy));
+    }
+    draw(t);
+    raf = requestAnimationFrame(tick);
+  }
+
+  const hd = document.querySelector('header');
+  if (hd && !reduce) {
+    const at = e => { const r = hd.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    hd.addEventListener('pointermove', at, { passive: true });
+    hd.addEventListener('pointerdown', at, { passive: true });
+    hd.addEventListener('pointerleave', () => mouse = null);
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(tick); }).observe(hd);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(tick); });
   }
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(deco, 80); });
   document.fonts ? document.fonts.ready.then(deco) : addEventListener('load', deco);
