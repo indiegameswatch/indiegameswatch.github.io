@@ -1,49 +1,15 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Submit your game · Indie Games Watch</title><meta name="description" content="The next indie games worth your wishlist: new trailers, demos and upcoming Steam releases, every week.">
-<link rel="stylesheet" href="open-props.min.css"><link rel="icon" href="logo.png"><meta property="og:image" content="logo.png"><style>
-:root{--red:#d7263d;--dark:#12171f;--ink:#1d2430;--y:#ffd60a;--g:#2ee6a6;--b:#4cc9f0}
-*{box-sizing:border-box}body{margin:0;font:16px/1.55 'Avenir Next','Segoe UI',Roboto,Arial,sans-serif;background:#0f1218;color:#e9edf3}
-a{color:inherit}.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-header{position:relative;background:var(--red);padding:30px clamp(18px,4vw,56px);overflow:hidden}
-header::before{content:'';position:absolute;inset:0;background:url(pattern.svg) right center/720px 224px repeat-x;-webkit-mask-image:linear-gradient(90deg,transparent 740px,#000 900px);mask-image:linear-gradient(90deg,transparent 740px,#000 900px);pointer-events:none}
-.top{position:relative}
-.top{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.hero{font-weight:800;font-size:44px;line-height:1.1;margin:0 0 6px;letter-spacing:1px}.hero .i{color:var(--y)}.hero .g{color:var(--g)}.hero .w{color:var(--b)}
-.tag{font-size:18px;opacity:.95;margin:0}
-.brand{display:flex;align-items:center;gap:22px;min-width:0}.brand img{width:118px;height:118px;border-radius:50%;flex:none;box-shadow:0 4px 14px #0004}
-nav.links{display:flex;flex-direction:column;align-items:stretch;gap:10px;flex:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:999px;font-weight:700;text-decoration:none;background:#fff;color:var(--red)}
-nav.links{display:grid;gap:10px;flex:none;width:236px}
-.nb{display:flex;align-items:center;gap:12px;padding:7px 18px 7px 7px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;color:#fff;background:#a5182b;box-shadow:inset 0 0 0 1.5px #ffffff38,var(--shadow-2);transition:background .2s var(--ease-out-3),box-shadow .2s var(--ease-out-3)}
-.nb:hover{background:#8e1324;box-shadow:inset 0 0 0 1.5px #ffffff70,var(--shadow-3)}
-.nb .cap{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#14181f;box-shadow:0 3px 0 #000a,inset 0 1px 0 #ffffff22;transition:transform .35s var(--ease-spring-3),box-shadow .35s var(--ease-spring-3)}
-.nb .cap svg{width:16px;height:16px}
-.nb:hover .cap{transform:translateY(2px);box-shadow:0 1px 0 #000a,inset 0 1px 0 #ffffff22}.nb:active .cap{transform:translateY(3px);box-shadow:0 0 0 #000a;transition-duration:.06s}
-.nb.main{background:#fff;color:#1d2430;box-shadow:var(--shadow-3)}.nb.main:hover{background:#fff;box-shadow:var(--shadow-4)}.nb.main .cap{background:#e1251b;box-shadow:0 3px 0 #8d1410}
-.nb.main:hover .cap{box-shadow:0 1px 0 #8d1410}.nb[aria-current]{box-shadow:inset 0 0 0 2px #fff,var(--shadow-2)}
-.nb:focus-visible{outline:3px solid var(--y);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.nb,.nb .cap{transition:none}.nb:hover .cap,.nb:active .cap{transform:none}}
-h1{font-size:30px;margin:34px 0 4px}.sub{color:#aab4c3;margin:0 0 22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px}
-.card{background:#181d26;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #232a36}
-.card img{width:100%;aspect-ratio:460/215;object-fit:cover;display:block;background:#222}
-.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-.card h3{margin:0;font-size:19px}.meta{font-size:13px;color:#9aa6b8}.when{color:var(--y);font-weight:700}
-.card p{margin:4px 0 10px;font-size:14px;color:#c9d2de;flex:1}
-.wish{align-self:flex-start;background:var(--red);color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px}
-.panel{background:#181d26;border:1px solid #232a36;border-radius:14px;padding:22px 24px;margin:34px 0}
-footer{color:#7f8a9b;font-size:13px;padding:30px 0 40px;border-top:1px solid #222a35;margin-top:40px}
-@media(max-width:760px){.top{flex-direction:column;align-items:stretch}nav.links{width:100%}header::before{-webkit-mask-image:linear-gradient(180deg,transparent 55%,#000 92%);mask-image:linear-gradient(180deg,transparent 55%,#000 92%)}}
-@media(max-width:640px){.hero{font-size:30px}.brand{gap:14px}.brand img{width:72px;height:72px}h1{font-size:24px}}
-.dots span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-</style></head><body>
-<header><div class="top"><div class="brand"><img src="logo.png" alt="Indie Games Watch logo"><div><div class="hero"><span class="i">I</span>NDIE <span class="g">G</span>AMES <span class="w">W</span>ATCH</div><p class="tag">The next indie games worth your wishlist · every week</p></div></div>
+<title>Submit your game | Indie Games Watch</title><meta name="description" content="The next indie games worth your wishlist: new trailers, demos and upcoming Steam releases, every week.">
+<script>try{if(!sessionStorage.igw&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');sessionStorage.igw=1}catch(e){}</script>
+<link rel="stylesheet" href="open-props.min.css"><link rel="stylesheet" href="style.css"><link rel="icon" href="logo.png"><meta property="og:image" content="logo.png"></head><body>
+<header class="gut"><svg class="deco" aria-hidden="true"></svg><div class="top"><div class="brand"><img src="logo.png" alt=""><div><div class="hero" role="heading" aria-level="1" aria-label="Indie Games Watch"><span aria-hidden="true"><span class="word"><span class="ch i" style="--n:0">I</span><span class="ch" style="--n:1">N</span><span class="ch" style="--n:2">D</span><span class="ch" style="--n:3">I</span><span class="ch" style="--n:4">E</span></span> <span class="word"><span class="ch g" style="--n:5">G</span><span class="ch" style="--n:6">A</span><span class="ch" style="--n:7">M</span><span class="ch" style="--n:8">E</span><span class="ch" style="--n:9">S</span></span> <span class="word"><span class="ch w" style="--n:10">W</span><span class="ch" style="--n:11">A</span><span class="ch" style="--n:12">T</span><span class="ch" style="--n:13">C</span><span class="ch" style="--n:14">H</span></span></span></div>
+<p class="tag">The next indie games worth your wishlist, every week</p></div></div>
 <nav class="links" aria-label="Main">
-<a class="nb main" href="https://www.youtube.com/@IndieGamesWatch"><span class="cap"><svg viewBox="0 0 16 16"><path d="M5 3.2v9.6L13 8z" fill="#fff"/></svg></span>Watch on YouTube</a>
-<a class="nb" href="index.html"><span class="cap"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="#4cc9f0" stroke-width="2.6"/></svg></span>This week's games</a>
-<a class="nb" href="submit.html" aria-current="page"><span class="cap"><svg viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11" stroke="#ffd60a" stroke-width="3" stroke-linecap="round"/></svg></span>Submit your game</a>
+<a class="nb main" href="https://www.youtube.com/@IndieGamesWatch"><span class="cap"><svg viewBox="0 0 36 36" aria-hidden="true"><mask id="m1"><rect width="36" height="36" fill="#fff"/><path d="M14 10.5v15L26 18z" fill="#000"/></mask><circle cx="18" cy="18" r="18" fill="#e1251b" mask="url(#m1)"/></svg></span>Watch on YouTube</a>
+<a class="nb" href="index.html"><span class="cap"><svg viewBox="0 0 36 36" aria-hidden="true"><mask id="m2"><rect width="36" height="36" fill="#fff"/><circle cx="18" cy="18" r="7.5" fill="none" stroke="#000" stroke-width="4"/></mask><circle cx="18" cy="18" r="18" fill="#4cc9f0" mask="url(#m2)"/></svg></span>This week's games</a>
+<a class="nb" href="submit.html" aria-current="page"><span class="cap"><svg viewBox="0 0 36 36" aria-hidden="true"><mask id="m3"><rect width="36" height="36" fill="#fff"/><path d="M18 10v16M10 18h16" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask><circle cx="18" cy="18" r="18" fill="#ffd60a" mask="url(#m3)"/></svg></span>Submit your game</a>
 </nav></div></header>
-<main class="wrap"><h1>Submit your game</h1><p class="sub">Indie dev with a game coming to Steam? I'd love to see it.</p><div class="panel"><p>Send me:</p><ul><li>your game's Steam page link</li><li>a trailer or gameplay video</li><li>one line on what makes it special</li><li>a demo key or the demo link, if there is one</li></ul><p class="meta">(The submission form is being set up.)</p><p class="meta" style="margin-top:14px">I read everything, but I can't feature every game. No payment needed and none accepted for picks.</p></div></main>
-<footer class="wrap"><div class="dots"><span style="background:var(--y)"></span><span style="background:var(--g)"></span><span style="background:var(--b)"></span></div>
+<main class="gut"><h1>Submit your game</h1><p class="sub">Indie dev with a game coming to Steam? Fill this in and it turns into an email to me. I read every one, but I can't feature every game.</p><div class="panel"><form class="form" data-u="" data-d=""><div class="field"><label for="game">Game name</label><input id="game" name="game" type="text" required placeholder="e.g. Ebbtide"></div><div class="field"><label for="release">Release date <small>(optional)</small></label><input id="release" name="release" type="text" placeholder="e.g. Spring 2027"></div><div class="field"><label for="steam">Steam page</label><input id="steam" name="steam" type="url" required placeholder="https://store.steampowered.com/app/..."></div><div class="field"><label for="trailer">Trailer or gameplay video <small>(link)</small></label><input id="trailer" name="trailer" type="url" placeholder="YouTube, Steam or anywhere"></div><div class="field wide"><label for="demo">Demo <small>(link or key, optional)</small></label><input id="demo" name="demo" type="text" placeholder=""></div><div class="field wide"><label for="pitch">What makes it special? <small>(a few lines)</small></label><textarea id="pitch" name="pitch" maxlength="400" required placeholder="The one thing you'd tell a friend about it"></textarea></div><div class="field"><label for="name">Your name or studio</label><input id="name" name="name" type="text" required placeholder=""></div><div class="field"><label for="email">Your email <small>(so I can reply)</small></label><input id="email" name="email" type="email" required placeholder=""></div><div class="actions"><button class="btn" type="button" disabled>Email address coming soon</button><p class="note status" role="status"></p></div></form></div></main>
+<footer class="gut"><div class="dots"><span style="background:var(--y)"></span><span style="background:var(--g)"></span><span style="background:var(--b)"></span></div>
 Indie Games Watch, for fellow gamers and game devs. Not affiliated with Valve or Steam. All games, names and images belong to their developers and publishers.
-Updated December 13, 2026.</footer></body></html>
+Updated December 13, 2026.</footer><script src="site.js"></script></body></html>
