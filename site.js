@@ -13,7 +13,7 @@
   const KEYS = Object.keys(SH);
   /* Particles: each symbol floats slowly around its own home point, glides away from the mouse (or finger),
      and is gently repelled by the logo, title, tagline and buttons. All forces are small, so it stays calm. */
-  const P = { mouseR: 120, mousePush: 0.55, wallGap: 14, wallPush: 0.09, spring: 0.012, damp: 0.90 };
+  const P = { mouseR: 120, mousePush: 0.55, wallGap: 14, wallPush: 0.09, spring: 0.006, damp: 0.95 };
   let parts = [], walls = [], W = 0, HH = 0, mouse = null, raf = 0, visible = true, svgEl = null, S = 0;
 
   function measureWalls(h, H) {
@@ -44,7 +44,7 @@
       const k = KEYS[Math.floor(rand() * KEYS.length)], spin = rand();
       return { k, hx: x, hy: y, x, y, vx: 0, vy: 0, R,
         rot: k === 'eye' ? (spin - .5) * 40 : spin * 360,
-        ax: 4 + rand() * 6, ay: 4 + rand() * 6, w: 2 * Math.PI / (25 + rand() * 25), ph: rand() * 2 * Math.PI, tilt: 3 + rand() * 6 };
+        ax: 6 + rand() * 8, ay: 6 + rand() * 8, w: 2 * Math.PI / (25 + rand() * 25), ph: rand() * 2 * Math.PI, tilt: 3 + rand() * 6 };
     });
     svgEl.setAttribute('viewBox', `0 0 ${W} ${HH}`);
     svgEl.innerHTML = parts.map(p => `<g>${SH[p.k]}</g>`).join('');
