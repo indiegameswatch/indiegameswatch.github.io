@@ -16,7 +16,8 @@
   const HEART = 'M12 20.5s-7.4-4.5-9.4-9C1.2 8.3 3.2 4.6 6.8 4.6c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.6 0 5.6 3.7 4.2 6.9-2 4.5-9.4 9-9.4 9z';
   const PLAY = 'M13 9v18l15-9z';
   const SOUND = ['M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z', 'M15.500 9a4.200 4.200 0 0 1 0 6', 'M18.200 6.500a8 8 0 0 1 0 11'], MUTED = [SOUND[0], 'M16 9.500l5 5', 'M21 9.500l-5 5'];
-  const SNAP = 270, NAME_STANDS = 650, NAME_GOES = 300, REST = 3000, SLOW = 12000, SKIP = 2000;
+  const SNAP = 270, SLIDE = 460,   /* a finger is followed and then snaps; a button, key or wheel shows the whole way */
+    NAME_STANDS = 650, NAME_GOES = 300, REST = 3000, SLOW = 12000, SKIP = 2000;
   const keep = (box, k, v) => { try { if (v === undefined) return box()[k]; box()[k] = v; } catch { /* private window */ } };
   const local = () => localStorage, visit = () => sessionStorage;
   const storeOf = g => `https://store.steampowered.com/app/${g.app}/`;
@@ -24,7 +25,7 @@
 
   let ui = null, panes, cur, spare, cat = 'mix', list = [], at = 0, week = 0, loading = null, started = false, muted = false, held = false, fails = 0, moves = 0,
       opener = null, pushed = false, wasFull = false, leftForSteam = 0, title = '', speed = 0, viewport = '';
-  let restTimer, slowTimer, skipTimer, aheadTimer, toastTimer, bigOne, gliding = [], asked = 0;
+  let restTimer, slowTimer, skipTimer, aheadTimer, toastTimer, bigOne, gliding = [], asked = 0, sliding = false, queued = 0;
 
   /* ---- the streams ---- */
   const own = /apple/i.test(navigator.vendor) && el('video').canPlayType('application/vnd.apple.mpegurl') !== '';
@@ -163,16 +164,16 @@
     a.lastChild.textContent = g.out ? 'On Steam' : 'Wishlist';
     a.setAttribute('aria-label', `${g.out ? 'See' : 'Wishlist'} ${g.game} on Steam. ${g.out ? 'Opens' : 'You wishlist it there, on the page that opens'} in a new tab.${on ? ' You opened it before from this device.' : ''}`);
   }
-  function words(g, first) {
+  function words(g, first, later = 0) {
     ui.name.textContent = g.game;
     const fact = (k, v) => { const s = el('span'); s.append(el('small', '', k), v); return s; };
     ui.facts.replaceChildren(...(g.studio ? [fact('STUDIO', g.studio)] : []), fact(g.out ? 'OUT SINCE' : 'RELEASE', g.release));
     ui.chips.replaceChildren(...(g.demo ? [el('b', '', 'Free demo')] : []), ...(g.date ? [el('b', 'fresh', g.date)] : []), ...(g.mature ? [el('b', 'fresh', 'Mature')] : []));
     ui.prev.disabled = at === 0; ui.line.value = 0; ui.line.style.setProperty('--p', '0%');
     heart(g); ui.live.textContent = `${g.game}${g.studio ? `, by ${g.studio}` : ''}`;
-    bigName(g, first);
+    bigName(g, first, later);
   }
-  function bigName(g, first) {                                // the name lands big, then goes to its corner
+  function bigName(g, first, later = 0) {                                // the name lands big, then goes to its corner
     if (bigOne) bigOne();
     if (calm.matches || !mayPlay(g)) { ui.corner.style.visibility = ''; return; }
     const W = ui.root.clientWidth, H = ui.root.clientHeight, b = el('div', 'big'), i = el('i', '', first ? nameOf(cat) : 'Next trailer'), wide = [...g.game].reduce((n, c) => n + (c > '\u2e80' ? 1.8 : 1), 0);
@@ -181,9 +182,10 @@
     const home = ui.name.getBoundingClientRect(), r = ui.root.getBoundingClientRect(), k = parseFloat(getComputedStyle(ui.name).fontSize) / size, up = i.offsetHeight + size * .05;
     const x = Math.max(16, W * .031), y = Math.max(0, (H - b.offsetHeight) / 2), here = z => `translate(${x}px,${y}px) scale(${z})`;
     const total = NAME_STANDS + NAME_GOES, o = NAME_STANDS / total;
+    b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 90, delay: later, fill: 'both' });      // the name lands when its trailer has nearly arrived
     const a = b.animate([{ transform: here(1.12), offset: 0, easing: 'ease-out' }, { transform: here(1), offset: .12 }, { transform: here(1), offset: o, easing: 'cubic-bezier(.65,0,.35,1)' },
-      { transform: `translate(${home.left - r.left}px,${home.top - r.top - up * k}px) scale(${k})`, offset: 1 }], { duration: total, fill: 'both' });
-    i.animate([{ opacity: 1 }, { opacity: 1, offset: o }, { opacity: 0, offset: o + (1 - o) * .7 }, { opacity: 0 }], { duration: total, fill: 'both' });
+      { transform: `translate(${home.left - r.left}px,${home.top - r.top - up * k}px) scale(${k})`, offset: 1 }], { duration: total, delay: later, fill: 'both' });
+    i.animate([{ opacity: 1 }, { opacity: 1, offset: o }, { opacity: 0, offset: o + (1 - o) * .7 }, { opacity: 0 }], { duration: total, delay: later, fill: 'both' });
     const done = bigOne = () => { bigOne = null; a.onfinish = null; b.remove(); if (ui) ui.corner.style.visibility = ''; };
     a.onfinish = done;
   }
@@ -192,16 +194,17 @@
   /* ---- moving on ---- */
   const place = (p, part, px = 0) => { p.el.style.transform = `translateY(calc(${part * 100}% + ${px}px))`; };
   function settle() {                                        // a new gesture does not wait for the last glide
-    gliding.forEach(a => { a.onfinish = null; a.cancel(); }); gliding = [];
+    gliding.forEach(a => { a.onfinish = null; a.cancel(); }); gliding = []; sliding = false; queued = 0;
     if (cur) { place(cur, 0); place(spare, 1); }
   }
-  function glide(p, from, to, ease, then) {
-    const a = p.el.animate([{ transform: from }, { transform: to }], { duration: calm.matches ? 1 : SNAP, easing: ease, fill: 'both' });
+  function glide(p, from, to, ease, then, ms = SNAP) {
+    const a = p.el.animate([{ transform: from }, { transform: to }], { duration: calm.matches ? 1 : ms, easing: ease, fill: 'both' });
     p.el.style.transform = to; gliding.push(a);
     a.onfinish = () => { gliding = gliding.filter(x => x !== a); a.cancel(); if (then) then(); };
   }
   function step(dir, px = 0) {
     if (!ui || !started) return;
+    if (sliding && !px) { queued = Math.max(-3, Math.min(3, queued + dir)); gliding.forEach(a => { a.playbackRate = 2; }); return; }   // fast clicks: this slide hurries to its end, then the next one comes
     settle(); clearTimeout(skipTimer); clearTimeout(aheadTimer);
     const g = list[at + dir];
     if (!g) {
@@ -213,11 +216,12 @@
     // someone who looks at a third one stays a while: show once that there is a choice
     if (moves === 3 && cat === 'mix' && !keep(visit, 'igwMood')) { keep(visit, 'igwMood', '1'); setTimeout(() => { if (ui && !ui.card && !ui.menu && cat === 'mix') { wake(); toast('In the mood for one kind? Choose it at the top left, under Mix.', 5000); } }, 1800); }
     old.video.pause(); old.video.muted = true;               // one trailer is heard at a time
-    const h = `translateY(calc(${-dir * 100}% + 0px))`, ease = px ? 'cubic-bezier(.2,.7,.3,1)' : 'cubic-bezier(.65,0,.35,1)';
-    cur.el.style.zIndex = 1; old.el.style.zIndex = 0;
-    glide(old, `translateY(calc(0% + ${px}px))`, h, ease, () => { if (spare === old && old.g !== list[at + 1]) unload(old); place(old, 1); });
-    glide(cur, `translateY(calc(${dir * 100}% + ${px}px))`, 'translateY(calc(0% + 0px))', ease);
-    words(g); play(); wake();
+    const h = `translateY(calc(${-dir * 100}% + 0px))`, ease = px ? 'cubic-bezier(.2,.7,.3,1)' : 'cubic-bezier(.45,0,.2,1)', ms = px ? SNAP : SLIDE, now = cur;
+    cur.el.style.zIndex = 1; old.el.style.zIndex = 0; sliding = true;
+    glide(old, `translateY(calc(0% + ${px}px))`, h, ease, () => { if (spare === old && old.g !== list[at + 1]) unload(old); place(old, 1); }, ms);
+    glide(cur, `translateY(calc(${dir * 100}% + ${px}px))`, 'translateY(calc(0% + 0px))', ease, () => { sliding = false; const q = queued; queued = 0; if (q) { step(Math.sign(q)); queued = q - Math.sign(q); } }, ms);
+    words(g, false, px ? 0 : ms * .6); wake();
+    gliding[gliding.length - 1].ready.then(() => requestAnimationFrame(() => { if (ui && cur === now && now.g === g) play(); }), () => {});   // the slide starts first, the work for the video after it
     if (at > list.length - 6) loadMore();
   }
 
@@ -264,15 +268,15 @@
   }
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = e.key, onControl = e.target.closest('button,a'), inside = e.shiftKey || e.target === ui.line;   // all arrows change the trailer; with Shift, or on the line itself, left and right move inside it
+    const k = e.key, onControl = e.target.closest('button,a');
     if (k === 'Tab') { trap(e); wake(); return; }
     if (k === 'Escape') { e.preventDefault(); if (ui.menu) closeMenu(true); else close(); return; }
     if (ui.menu && (k === 'ArrowDown' || k === 'ArrowUp')) { e.preventDefault(); const b = [...ui.menu.children], i = b.indexOf(document.activeElement); b[(i + (k === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); return; }
     const does = { ArrowDown: () => step(1), PageDown: () => step(1), ArrowUp: () => step(-1), PageUp: () => step(-1), m: () => setMuted(!muted), M: () => setMuted(!muted),
-      ArrowRight: () => inside ? seek(5) : step(1), ArrowLeft: () => inside ? seek(-5) : step(-1), ' ': onControl ? null : () => hold(!held) }[k];
+      ArrowRight: () => seek(5), ArrowLeft: () => seek(-5), ' ': onControl ? null : () => hold(!held) }[k];
     if (!does) return;
     e.preventDefault(); wake(); if (!started) { if (k === ' ') begin(); return; }
-    if (e.repeat && !(inside && (k === 'ArrowLeft' || k === 'ArrowRight'))) return;
+    if (e.repeat && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
     does();
   }
   function seek(s) { const v = cur.video; if (v.duration) { v.currentTime = Math.max(0, Math.min(v.duration - .2, v.currentTime + s)); } }
@@ -360,7 +364,7 @@
     if (tapped) begin();
     else {
       const b = button('begin', 'Play the trailers', begin, icon('0 0 36 36', PLAY));
-      choose(cat); card('Swipe through trailers', `New indie game trailers, full screen, one after another. ${matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or use the arrow keys' : 'Swipe up'} for the next one.`, b); ui.card.querySelector('p').after(b); b.focus({ preventScroll: true }); return;
+      choose(cat); card('Swipe through trailers', `New indie game trailers, full screen, one after another. ${matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or press the down arrow' : 'Swipe up'} for the next one.`, b); ui.card.querySelector('p').after(b); b.focus({ preventScroll: true }); return;
     }
     root.focus({ preventScroll: true });
   }
@@ -368,7 +372,7 @@
     started = true; panes.forEach(({ video: v }) => { v.play().catch(() => {}); v.pause(); });
     fullScreen(); ui.root.classList.remove('asleep'); closeCard(); wake();
     if (list.length && cur.g) { words(cur.g, true); play(); } else choose(cat);
-    if (!keep(visit, 'igwSwiped')) { keep(visit, 'igwSwiped', '1'); setTimeout(() => { if (ui && !moves && !ui.card) toast(matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or use the arrow keys for the next one' : 'Swipe up for the next one', 4000); }, 1600); }
+    if (!keep(visit, 'igwSwiped')) { keep(visit, 'igwSwiped', '1'); setTimeout(() => { if (ui && !moves && !ui.card) toast(matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or press the down arrow for the next one' : 'Swipe up for the next one', 4000); }, 1600); }
     ui.root.focus({ preventScroll: true });
   }
   function tearDown() {
