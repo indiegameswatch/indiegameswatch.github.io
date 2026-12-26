@@ -164,6 +164,8 @@
   }
   function fill(items) { all = items; now = null; player.hidden = !items.length; filter(); }
 
+  addEventListener('igw:swipe', () => { video.pause(); if (now) choose(now, false); });   // the swipe mode opens: silence here
+
   if (data.items) { fill(data.items); return; }
 
   /* ---- weeks and categories: each pair has its own address and its own small list, fetched when it is chosen ---- */
@@ -177,6 +179,7 @@
   async function open(w, c) {
     const mine = ++asked;
     week = w; cat = c; weekPick.value = w;
+    const swipe = document.querySelector('.swipe-open'); if (swipe) swipe.href = `../swipe/?cat=${c}`;
     chips.forEach(a => { a.href = address(w, a.dataset.cat);
       if (a.dataset.cat === c) { a.setAttribute('aria-current', 'page'); if (a.parentNode.scrollWidth > a.parentNode.clientWidth) a.parentNode.scrollLeft = a.offsetLeft - 40; } else a.removeAttribute('aria-current'); });
     document.title = `${pick(data.cats, c).name} trailers, ${pick(data.weeks, w).name} | Indie Games Watch`;
@@ -196,7 +199,7 @@
   weekPick.addEventListener('change', () => go(weekPick.value, cat));
   chips.forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); go(week, a.dataset.cat); }));
   search.addEventListener('input', filter); demos.addEventListener('change', filter);
-  addEventListener('popstate', () => open(...place()));
+  addEventListener('popstate', () => { if (/\/swipe\/$/.test(location.pathname)) return; const [w, c] = place(); if (w !== week || c !== cat) open(w, c); });
   const first = place();
   history.replaceState(null, '', address(...first)); open(...first);
 })();

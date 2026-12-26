@@ -167,3 +167,18 @@ footer{color:#7f8a9b;font-size:13px;padding-block:var(--s4) var(--s5);border-top
   .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--gut));padding:3px var(--gut);max-width:100vw;scrollbar-width:none}.chips a{white-space:nowrap;flex:none}
   .hero{font-size:30px;white-space:normal}.brand{gap:var(--s3)}.brand img{width:76px;height:76px}h1{font-size:24px}header{padding-block:var(--s4)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- the first thing a visitor sees ---------- */
+.lead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s5);align-items:center;margin-bottom:var(--s5)}
+.lead h1{font-size:clamp(30px,4vw,46px);line-height:1.08;font-weight:800;text-wrap:balance;margin-bottom:var(--s3)}
+.lead .sub{font-size:18px}
+.lead-pic{position:relative;display:block;border-radius:16px;overflow:hidden}
+.lead-pic img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s var(--ease-out-3)}
+.lead-pic svg{position:absolute;inset:0;margin:auto;width:84px;height:84px;padding:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--y),0 8px 26px #0008;fill:#fff}
+.lead-pic:hover img{transform:scale(1.03)}
+.begin-here{width:max-content;display:flex;align-items:center;gap:10px;padding:13px 30px 13px 18px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:20px;text-decoration:none;box-shadow:0 6px 22px #d9263f55;transition:background .2s var(--ease-out-3),transform .4s var(--ease-spring-3)}
+.begin-here svg{width:34px;height:34px;fill:#fff}.begin-here:hover{background:#e83a50;transform:translateY(-1px)}.begin-here:active{transform:translateY(1px)}.begin-here:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.nb i{font-style:normal}.sub a{color:#fff}
+@media(max-width:760px){.lead{grid-template-columns:1fr;gap:var(--s3);margin-bottom:var(--s4)}.lead .sub{font-size:16px;margin-bottom:var(--s3)}.lead h1{margin-bottom:var(--s2)}.begin-here{width:auto;justify-content:center;padding-inline:20px}main{padding-top:var(--s3)}
+  .links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.links .nb{--cap:22px;min-width:0;width:auto;padding:6px 8px;gap:6px;font-size:13px;justify-content:center;white-space:nowrap}.nb i{display:none}}
+@media(prefers-reduced-motion:reduce){.lead-pic img,.begin-here{transition:none}}
