@@ -264,15 +264,15 @@
   }
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = e.key, onControl = e.target.closest('button,a');
+    const k = e.key, onControl = e.target.closest('button,a'), inside = e.shiftKey || e.target === ui.line;   // all arrows change the trailer; with Shift, or on the line itself, left and right move inside it
     if (k === 'Tab') { trap(e); wake(); return; }
     if (k === 'Escape') { e.preventDefault(); if (ui.menu) closeMenu(true); else close(); return; }
     if (ui.menu && (k === 'ArrowDown' || k === 'ArrowUp')) { e.preventDefault(); const b = [...ui.menu.children], i = b.indexOf(document.activeElement); b[(i + (k === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); return; }
     const does = { ArrowDown: () => step(1), PageDown: () => step(1), ArrowUp: () => step(-1), PageUp: () => step(-1), m: () => setMuted(!muted), M: () => setMuted(!muted),
-      ArrowRight: () => seek(5), ArrowLeft: () => seek(-5), ' ': onControl ? null : () => hold(!held) }[k];
+      ArrowRight: () => inside ? seek(5) : step(1), ArrowLeft: () => inside ? seek(-5) : step(-1), ' ': onControl ? null : () => hold(!held) }[k];
     if (!does) return;
     e.preventDefault(); wake(); if (!started) { if (k === ' ') begin(); return; }
-    if (e.repeat && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+    if (e.repeat && !(inside && (k === 'ArrowLeft' || k === 'ArrowRight'))) return;
     does();
   }
   function seek(s) { const v = cur.video; if (v.duration) { v.currentTime = Math.max(0, Math.min(v.duration - .2, v.currentTime + s)); } }
@@ -360,7 +360,7 @@
     if (tapped) begin();
     else {
       const b = button('begin', 'Play the trailers', begin, icon('0 0 36 36', PLAY));
-      choose(cat); card('Swipe through trailers', `New indie game trailers, full screen, one after another. ${matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or press the down arrow' : 'Swipe up'} for the next one.`, b); ui.card.querySelector('p').after(b); b.focus({ preventScroll: true }); return;
+      choose(cat); card('Swipe through trailers', `New indie game trailers, full screen, one after another. ${matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or use the arrow keys' : 'Swipe up'} for the next one.`, b); ui.card.querySelector('p').after(b); b.focus({ preventScroll: true }); return;
     }
     root.focus({ preventScroll: true });
   }
@@ -368,7 +368,7 @@
     started = true; panes.forEach(({ video: v }) => { v.play().catch(() => {}); v.pause(); });
     fullScreen(); ui.root.classList.remove('asleep'); closeCard(); wake();
     if (list.length && cur.g) { words(cur.g, true); play(); } else choose(cat);
-    if (!keep(visit, 'igwSwiped')) { keep(visit, 'igwSwiped', '1'); setTimeout(() => { if (ui && !moves && !ui.card) toast(matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or press the down arrow for the next one' : 'Swipe up for the next one', 4000); }, 1600); }
+    if (!keep(visit, 'igwSwiped')) { keep(visit, 'igwSwiped', '1'); setTimeout(() => { if (ui && !moves && !ui.card) toast(matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or use the arrow keys for the next one' : 'Swipe up for the next one', 4000); }, 1600); }
     ui.root.focus({ preventScroll: true });
   }
   function tearDown() {
