@@ -44,7 +44,7 @@
     if (on) { const h = document.querySelector('#top10 .hl'); h.querySelector('.swipe-me').href = `swipe/?cat=mix&start=${x.dataset.start}&top=${x.dataset.top}`; h.querySelector('h2 a').href = `top10/?cat=${x.dataset.top}`; } })));
 
   /* ---- a Top 10 poster comes alive under the mouse: the trailer fades in over the picture, and out again ---- */
-  if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.rank').forEach(r => {
+  if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.rank:has(video)').forEach(r => {
     const v = r.querySelector('video'); let t = 0;
     r.addEventListener('pointerenter', () => { t = setTimeout(() => { v.currentTime = 0; v.play().catch(() => {}); }, 350); });
     r.addEventListener('pointerleave', () => { clearTimeout(t); r.classList.remove('mv'); setTimeout(() => { if (!r.classList.contains('mv')) v.pause(); }, 400); });

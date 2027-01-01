@@ -355,7 +355,7 @@ header .deco{opacity:.78}.bar nav a{text-shadow:0 1px 5px #a5182b}
 @media(max-width:374px){.r1{aspect-ratio:5/6}.rank:nth-child(n+3){aspect-ratio:3/4}.rank:nth-child(n+3) .lg{--h:46px}.r2 .no,.r3 .no{font-size:24px}.r1 .no{font-size:42px}}
 
 /* New on Steam: a blue band, a dark cinema over its edge, and a wall of game covers */
-section.fresh{padding-top:0!important;margin-top:clamp(44px,6vw,84px)}
+section.fresh{padding-top:0!important}
 .band{position:relative;padding:clamp(34px,4.5vw,60px) 0 clamp(120px,15vw,210px);background:var(--b);box-shadow:0 0 0 100vmax var(--b);clip-path:inset(0 -100vmax)}
 .band>*:not(.deco){position:relative}.band .deco{position:absolute;inset:0 calc(var(--gut)*-1);width:calc(100% + 2*var(--gut));height:100%;pointer-events:none;opacity:.7}
 .band .sub{color:var(--ink);font-weight:600;margin-bottom:18px}.band .hd>a{color:var(--ink)}section.fresh .band .chips{margin-bottom:0}section.fresh .watch{position:relative;margin-top:calc(clamp(96px,13vw,184px)*-1)}
@@ -471,14 +471,6 @@ main:has(.lists)>.sub{color:#b4bcc8;margin:14px 0 24px;font-size:17px}main:has(.
 @media(max-width:640px){.pills span{padding:0 9px;font-size:13.5px}}
 
 .fg1,.fg2,.fg3{white-space:nowrap}@media(max-width:640px){.fresh-go{--s:6.3vw}}@media(max-width:374px){.fg3{display:none!important}}
-/* Indie dev friends: green, warm, directly under the first screen */
-.pals{position:relative;padding-block:clamp(36px,4.6vw,66px);background:var(--g);color:var(--ink);box-shadow:0 0 0 100vmax var(--g);clip-path:inset(0 -100vmax)}.pals .hl{margin-bottom:12px}.pals .sub{margin:0 0 22px;color:var(--ink);font-size:18px;font-weight:650}.pals .hl .sw2{background:#fff}
-.pals ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:22px 18px}.pals li{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:10px 10px 14px;border-radius:16px;background:#fff;transition:transform .45s var(--ease-spring-3)}.pals li:hover{transform:translateY(-6px) rotate(-.7deg)}.pals li:nth-child(even):hover{transform:translateY(-6px) rotate(.7deg)}
-.pal{position:relative;display:block;width:100%;border-radius:9px;overflow:hidden;background:#000}.pal img{display:block;width:100%;height:auto;aspect-ratio:460/215;object-fit:cover}.pal .sign{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;display:grid;place-items:center;border-radius:50%;background:var(--red);transform:scale(0) rotate(-40deg);transition:transform .4s var(--ease-spring-4)}.pal .sign svg{width:30px;height:30px;fill:#fff}.pal:hover .sign,.pal:focus-visible .sign{transform:none}
-.pals h3{margin:12px 4px 0;font-size:19px;font-weight:900;line-height:1.15;letter-spacing:-.02em}.pals .by{margin:3px 4px 0;color:#59616e;font-size:13.5px;font-weight:650}.pals .ab{-webkit-line-clamp:3;margin:8px 4px 14px;color:#2b303a}
-.hi{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:auto 4px 0;padding:0 16px;border-radius:10px;background:var(--red);color:#fff;font-size:15px;font-weight:850;text-decoration:none}.hi svg{width:18px;height:18px;fill:#fff}.hi:hover{background:var(--ink)}
-.pals .you{padding:0;background:none}.you a{display:grid;place-content:center;justify-items:center;gap:4px;width:100%;height:100%;min-height:210px;padding:20px;border:3px dashed var(--ink);border-radius:16px;color:var(--ink);text-align:center;text-decoration:none;font-weight:650}.you b{font-size:22px;font-weight:900;letter-spacing:-.02em}.you svg{width:54px;height:54px;margin-bottom:8px;padding:13px;border-radius:50%;background:var(--ink);fill:none;stroke:var(--y);stroke-width:4;stroke-linecap:round;transition:transform .7s var(--ease-spring-4)}.you a:hover svg{transform:rotate(180deg)}.you a:hover{background:var(--y)}
-@media(max-width:640px){.pals ul{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--gut));padding:4px var(--gut) 8px;scroll-padding-inline:var(--gut);scrollbar-width:none}.pals li{flex:0 0 76vw;scroll-snap-align:start}}
 .wake.up>a div{padding-right:0}
 @media(max-width:374px){.fresh-go{top:10px}.show .facts{display:none}}
 
@@ -498,3 +490,21 @@ main:has(.lists)>.sub{color:#b4bcc8;margin:14px 0 24px;font-size:17px}main:has(.
 .lists:not(.reel) .th{inset:0 0 0 24%;-webkit-mask:linear-gradient(90deg,#0000,#0006 30%,#000 62%);mask:linear-gradient(90deg,#0000,#0006 30%,#000 62%)}.lists:not(.reel) .th>img:first-child{object-position:50% 32%}
 @media(max-width:640px){.lists:not(.reel) .th{inset-inline-start:18%}.lists:not(.reel) .tx2{max-width:86%}.lists:not(.reel) .tx2 h3{-webkit-line-clamp:3}.lists:not(.reel) .gl .wish{width:44px;height:44px;border-radius:12px;background:#14171dcc}.lists:not(.reel) .gl.on .wish{background:var(--red)}}
 @media(max-width:374px){.lists:not(.reel) .tx2 h3{font-size:17px}}
+/* Indie dev support: posters like the Top 10, one to five of them without a hole */
+.help .hd{margin-bottom:0}.help .sub{margin:12px 0 24px;color:#dfe3e9;font-size:18px;font-weight:600}.help .hl .sw2{background:#fff}
+.help .rank{--c:var(--g);grid-column:span 5;aspect-ratio:16/11}.help .r1{grid-column:span 10;grid-row:span 2;aspect-ratio:auto}
+.help .n1 .r1{grid-column:1/-1;aspect-ratio:21/8}.help .n2 .rank{grid-column:span 10;aspect-ratio:16/9}.help .n3 .r2,.help .n3 .r3,.help .n4 .r2{grid-column:span 10;aspect-ratio:16/5.4}
+.help .tx small{font-size:14.5px;font-weight:650;text-shadow:0 1px 4px #000a}.help .r1 .tx small{font-size:17px}.help .nm{font-size:26px;font-weight:900;line-height:1.05;letter-spacing:-.03em;text-shadow:0 2px 10px #000a}.help .r1 .nm{font-size:clamp(32px,3.6vw,54px)}.help .r2 .lg{--h:84px}
+.love2{position:absolute;z-index:3;top:12px;right:12px;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--red);box-shadow:0 4px 0 #14171dcc;transition:transform .45s var(--ease-spring-4)}.love2 svg{width:24px;height:24px;fill:#fff}.love2:hover{transform:scale(1.16) rotate(-8deg)}.love2:active{transform:scale(.94)}.love2:focus-visible{outline:3px solid var(--y);outline-offset:3px}.r1 .love2{width:58px;height:58px;top:18px;right:18px}.r1 .love2 svg{width:29px;height:29px}
+.bar nav .dev{display:inline-flex;align-items:center;gap:8px;background:var(--g);color:var(--ink);font-weight:850;white-space:nowrap;rotate:-1.5deg;box-shadow:0 3px 0 #14171d55;transition:transform .4s var(--ease-spring-4)}.bar nav .dev:hover{background:var(--g);transform:translateY(-2px) rotate(2.5deg)}.dev svg{width:20px;height:20px;flex:none;fill:var(--red);transition:transform .4s var(--ease-spring-4)}.dev:hover svg{transform:scale(1.3)}
+@media(min-width:861px) and (max-width:1410px){.bar nav .dev span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar nav .dev{padding-inline:11px}}
+@media(max-width:860px){.bar nav .dev{display:grid;width:clamp(32px,9.6vw,54px);height:38px;align-self:center;border-radius:10px}.dev svg{width:22px;height:22px}}
+@media(max-width:1000px){.help .r1,.help .n1 .r1{grid-column:1/-1;grid-row:auto;aspect-ratio:16/8}.help .rank:not(.r1){grid-column:span 6;aspect-ratio:16/10}.help .n2 .r2,.help .n4 .r2{grid-column:1/-1;aspect-ratio:16/6}}
+@media(max-width:640px){.help .r1,.help .n1 .r1{aspect-ratio:1/1}.help .rank:not(.r1){aspect-ratio:4/5}.help .n2 .r2,.help .n4 .r2{aspect-ratio:16/10}.help .r1 .lg{--w:78%}.love2,.r1 .love2{width:44px;height:44px;top:10px;right:10px}.love2 svg,.r1 .love2 svg{width:22px;height:22px}}
+.help+.host{margin-top:0}.bar nav .dev,.bar nav .dev *{text-shadow:none}
+@media(max-width:480px){.bar:has(.dev) nav .vid{display:none}.bar nav .dev{width:34px;height:36px;margin-right:3px}}
+@media(min-width:861px) and (max-width:1120px){.bar:has(.dev) .tube span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:480px){.help .hl h2{font-size:min(6.1vw,24px)}.help .sub{font-size:16px}}
+@media(max-width:350px){.bar:has(.dev) nav a,.bar nav .dev{width:30px}}
+@media(max-width:860px){.bar nav .dev{margin-right:6px}}@media(max-width:480px){.bar nav .dev{margin-right:3px}}@media(max-width:374px){.help .hl h2{font-size:18px}}
+.bar nav .dev{margin-left:8px;rotate:1.5deg}@media(max-width:860px){.bar nav .dev{margin:0 0 0 5px}}@media(max-width:480px){.bar nav .dev{margin:0 0 0 3px}}
