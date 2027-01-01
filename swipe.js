@@ -25,7 +25,7 @@
 
   let ui = null, panes, cur, spare, cat = 'mix', list = [], at = 0, week = 0, loading = null, started = false, muted = false, held = false, fails = 0, moves = 0,
       opener = null, pushed = false, wasFull = false, leftForSteam = 0, title = '', speed = 0, viewport = '';
-  let restTimer, slowTimer, skipTimer, aheadTimer, toastTimer, bigOne, gliding = [], asked = 0, sliding = false, queued = 0;
+  let restTimer, slowTimer, skipTimer, aheadTimer, toastTimer, bigOne, gliding = [], asked = 0, sliding = false, queued = 0, eat = false;
 
   /* ---- the streams ---- */
   const own = /apple/i.test(navigator.vendor) && el('video').canPlayType('application/vnd.apple.mpegurl') !== '';
@@ -166,8 +166,8 @@
   }
   function words(g, first, later = 0) {
     ui.name.textContent = g.game;
-    const fact = (k, v) => { const s = el('span'); s.append(el('small', '', k), v); return s; };
-    ui.facts.replaceChildren(...(g.studio ? [fact('STUDIO', g.studio)] : []), fact(g.out ? 'OUT SINCE' : 'RELEASE', g.release));
+    ui.facts.replaceChildren(el('b', '', g.note ? `${g.note} ${g.release}` : g.out ? `Out since ${g.release}` : /\d/.test(g.release) ? `Out ${g.release}` : g.release), ...(g.studio ? [el('span', '', g.studio.replace(/;\s*/g, ', '))] : []));
+    const n = list[at + 1]; ui.peek.hidden = !n; if (n) { ui.peek.style.backgroundImage = `url("${encodeURI(n.image)}")`; ui.nextName.textContent = n.game; } else ui.nextName.textContent = 'More trailers';
     ui.chips.replaceChildren(...(g.demo ? [el('b', '', 'Free demo')] : []), ...(g.date ? [el('b', 'fresh', g.date)] : []), ...(g.mature ? [el('b', 'fresh', 'Mature')] : []));
     ui.prev.disabled = at === 0; ui.line.value = 0; ui.line.style.setProperty('--p', '0%');
     heart(g); ui.live.textContent = `${g.game}${g.studio ? `, by ${g.studio}` : ''}`;
@@ -214,7 +214,6 @@
     if (spare.g !== g) dress(spare, g);
     const old = cur; cur = spare; spare = old; at += dir; moves++; ui.toast.textContent = '';
     // someone who looks at a third one stays a while: show once that there is a choice
-    if (moves === 3 && cat === 'mix' && !keep(visit, 'igwMood')) { keep(visit, 'igwMood', '1'); setTimeout(() => { if (ui && !ui.card && !ui.menu && cat === 'mix') { wake(); toast('In the mood for one kind? Choose it at the top left, under Mix.', 5000); } }, 1800); }
     old.video.pause(); old.video.muted = true;               // one trailer is heard at a time
     const h = `translateY(calc(${-dir * 100}% + 0px))`, ease = px ? 'cubic-bezier(.2,.7,.3,1)' : 'cubic-bezier(.45,0,.2,1)', ms = px ? SNAP : SLIDE, now = cur;
     cur.el.style.zIndex = 1; old.el.style.zIndex = 0; sliding = true;
@@ -234,7 +233,6 @@
     try { ui.root.setPointerCapture(e.pointerId); } catch { /* already gone */ }
   }
   function drag(e) {
-    if (e.pointerType === 'mouse') wake();
     const d = dragging; if (!d || e.pointerId !== d.id) return;
     d.dy = e.clientY - d.y; d.trail.push([e.timeStamp, e.clientY]); if (d.trail.length > 6) d.trail.shift();
     if (!d.moved && Math.hypot(d.dy, e.clientX - d.x) < 9) return;
@@ -247,7 +245,7 @@
   function up(e) {
     const d = dragging; if (!d || e.pointerId !== d.id) return;
     dragging = null;
-    if (!d.moved) { if (e.type === 'pointerup' && !d.slept) { hold(!held); } return; }   // a tap that only brings the buttons back does not pause
+    if (!d.moved) { if (e.type === 'pointerup') { if (d.slept) wake(); else hold(!held); } return; }   // a tap that only brings the buttons back does not pause
     const [t, y] = d.trail[0], v = (e.clientY - y) / Math.max(1, e.timeStamp - t), dir = d.dy < 0 ? 1 : -1, H = ui.root.clientHeight;
     if (e.type === 'pointerup' && (Math.abs(d.dy) > H * .18 || Math.abs(v) > .35 && Math.sign(v) === Math.sign(d.dy) && Math.abs(d.dy) > 24) && (list[at + dir] || dir > 0)) { step(dir, list[at + dir] ? d.dy : 0); return; }
     const back = list[at + dir] ? d.dy : d.dy * .25;
@@ -258,7 +256,7 @@
   const wheel = { sum: 0, last: 0, size: 0, spent: false, when: 0 };
   function onWheel(e) {
     if (e.ctrlKey || e.target.closest('.menu')) return;
-    e.preventDefault(); wake();
+    e.preventDefault();
     const w = wheel, size = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1);
     if (e.timeStamp - w.last > 160 || w.spent && size > 24 && size > w.size * 1.8 && e.timeStamp - w.when > 450) { w.sum = 0; w.spent = false; }
     w.last = e.timeStamp; w.size = w.spent ? Math.max(size, w.size * .9) : size;
@@ -288,7 +286,7 @@
   function wake() {
     if (!ui) return;
     ui.root.classList.remove('idle'); clearTimeout(restTimer);
-    restTimer = setTimeout(() => { if (ui && started && !held && !ui.menu && !ui.card && !ui.sliding) ui.root.classList.add('idle'); }, moves ? REST : 7000);   /* the first trailer: time to see what there is */
+    restTimer = setTimeout(() => { if (ui && started && !held && !ui.menu && !ui.card && !ui.sliding) ui.root.classList.add('idle'); }, REST);   /* then the trailer has the screen to itself, until a click */
   }
 
   /* ---- categories and lists: newest week first, the older one follows when it is needed ---- */
@@ -299,15 +297,19 @@
     const c = cat; if (c === 'mix' || week + 1 >= weeks.length) return Promise.resolve(false);
     return loading = fetchList(`${weeks[week + 1]}-${c}`).then(l => { if (c !== cat || !ui) return false; week++; list = list.concat(l); return true; }).catch(() => false).finally(() => { loading = null; });
   }
+  /* start=<trailer>: that one first, then the other picks of the front page, then everything new */
+  let first = '', topOf = '';                                  /* top=horror: that Top 10 in its order */
+  const startWith = (l, top) => { const i = top.find(g => g.id === first) || l.find(g => g.id === first); if (!i) return l; const seen = new Set(); return [i, ...top.filter(g => g.pick && (topOf || !g.mature)), ...l].filter(g => !seen.has(g.app) && seen.add(g.app)); };
   async function choose(c) {
+    if (c !== 'mix') first = topOf = '';
     cat = c; const box = ui, mine = ++asked; loading = null; week = 0; fails = 0; at = 0; list = [];
     settle(); clearTimeout(skipTimer); clearTimeout(slowTimer); clearTimeout(aheadTimer); if (bigOne) bigOne(); panes.forEach(unload); closeCard();
     ui.cat.firstChild.textContent = nameOf(c); ui.cat.setAttribute('aria-label', `Category: ${nameOf(c)}. Choose another`);
     document.title = `${c === 'mix' ? 'Swipe through trailers' : `${nameOf(c)} trailers, swipe`} | Indie Games Watch`;
-    history.replaceState(history.state, '', `${base}swipe/?cat=${c}`);
+    history.replaceState(history.state, '', `${base}swipe/?cat=${c}${first ? `&start=${first}` : ''}${first && topOf ? `&top=${topOf}` : ''}`);
     if (started) ui.wait.hidden = false;
     let l;
-    try { l = await fetchList(c === 'mix' ? 'mix' : `${weeks[0]}-${c}`); } catch { l = null; }
+    try { l = await fetchList(c === 'mix' ? 'mix' : `${weeks[0]}-${c}`); if (first) l = startWith(l, topOf && window.igwShown && igwShown.name === topOf ? igwShown.list.map(g => ({ ...g, pick: true })) : await fetchList(topOf ? `top-${topOf}` : 'start').catch(() => [])); } catch { l = null; }
     if (ui !== box || mine !== asked) return;
     ui.wait.hidden = true;
     if (!l || !l.length) { ui.root.classList.remove('asleep'); card('The list didn\'t load', 'Maybe the connection is having a moment.', button('btn', '', () => { started = true; choose(c); }, 'Try again')); return; }
@@ -317,21 +319,21 @@
   function openMenu() {
     if (ui.menu) { closeMenu(); return; }
     const m = ui.menu = el('div', 'menu'); m.setAttribute('role', 'group'); m.setAttribute('aria-label', 'Categories');
-    cats.forEach(c => { const b = button('', '', () => { closeMenu(true); choose(c.id); }, c.name); if (c.id === cat) b.setAttribute('aria-current', 'true'); m.append(b); });
+    cats.forEach(c => { const b = button('', '', () => { closeMenu(true); first = topOf = ''; choose(c.id); }, c.name); if (c.id === cat) b.setAttribute('aria-current', 'true'); m.append(b); });
     m.style.left = `${ui.cat.offsetLeft}px`; ui.tl.append(m); ui.cat.setAttribute('aria-expanded', 'true'); (m.querySelector('[aria-current]') || m.firstChild).focus({ preventScroll: true }); wake();
   }
   function closeMenu(focus) { if (!ui.menu) return; ui.menu.remove(); ui.menu = null; ui.cat.setAttribute('aria-expanded', 'false'); if (focus) ui.cat.focus({ preventScroll: true }); wake(); }
 
   /* ---- opening and closing ---- */
   function build() {
-    const root = el('div', 'swipe asleep'), tl = el('div', 'hud tl'), word = el('div', 'word'), tr = el('div', 'hud tr'), corner = el('div', 'hud bl'), lineBox = el('div', 'hud line fades'), ud = el('div', 'hud updown fades');
+    const root = el('div', 'swipe asleep'), tl = el('div', 'hud tl fades'), word = el('div', 'word'), tr = el('div', 'hud tr fades'), corner = el('div', 'hud bl fades'), lineBox = el('div', 'hud line fades'), ud = el('div', 'hud updown fades');
     root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Swipe through trailers');
     word.setAttribute('aria-label', 'Indie Games Watch'); word.setAttribute('role', 'img');
     [['I', 'NDIE '], ['G', 'AMES '], ['W', 'ATCH']].forEach(([a, b]) => word.append(el('i', '', a), b));
-    ui = { root, tl, corner, shade: el('div', 'shade'), name: el('h2', 'name'), facts: el('p', 'facts'), chips: el('div', 'chipsrow'), toast: el('div', 'toast'), wait: el('div', 'wait'), held: el('div', 'held'), live: el('div', 'sr'), menu: null, card: null, sliding: false };
+    ui = { root, tl, corner, shade: el('div', 'shade fades'), name: el('h2', 'name'), facts: el('p', 'facts'), chips: el('div', 'chipsrow'), peek: el('span', 'peek'), nextName: el('b'), toast: el('div', 'toast'), wait: el('div', 'wait'), held: el('div', 'held'), live: el('div', 'sr'), menu: null, card: null, sliding: false };
     ui.toast.setAttribute('role', 'status'); ui.live.setAttribute('aria-live', 'polite'); ui.wait.hidden = ui.held.hidden = true; ui.held.append(icon('0 0 36 36', PLAY));
-    ui.cat = button('pickcat fades', '', openMenu, el('span', '', ''), icon('0 0 16 16', 'M3 6l5 5 5-5')); ui.cat.setAttribute('aria-expanded', 'false');
-    ui.sound = button('round sound fades', '', () => { setMuted(!muted); if (!muted) run(); });
+    ui.cat = button('pickcat', '', openMenu, el('span', '', ''), icon('0 0 16 16', 'M3 6l5 5 5-5')); ui.cat.setAttribute('aria-expanded', 'false');
+    ui.sound = button('round sound', '', () => { setMuted(!muted); if (!muted) run(); });
     ui.love = el('a', 'love'); ui.love.target = '_blank'; ui.love.rel = 'noopener'; ui.love.append(icon('0 0 24 24', HEART), el('span'));
     ui.love.addEventListener('click', () => { const g = cur.g, h = hearts(); leftForSteam = Date.now(); if (!h.includes(g.app)) keep(local, 'igwHearts', JSON.stringify([...h, g.app].slice(-2000)));
       heart(g); if (!g.out) toast('Press the wishlist button on Steam. The heart here is only your reminder.', 6000); });
@@ -340,21 +342,24 @@
     l.addEventListener('pointerdown', () => { ui.sliding = true; wake(); });
     l.addEventListener('input', () => { paintLine(); if (cur.video.duration) cur.video.currentTime = Math.min(+l.value, cur.video.duration - .2); });
     ['change', 'pointerup', 'pointercancel'].forEach(t => l.addEventListener(t, () => { if (!ui) return; ui.sliding = false; ui.root.focus({ preventScroll: true }); wake(); }));
-    lineBox.append(l); ud.append(ui.prev, ui.next); corner.append(ui.name, ui.facts, ui.chips); tl.append(word, ui.cat);
+    lineBox.append(l); ud.append(ui.prev, ui.next); corner.append(ui.chips, ui.name, ui.facts); ui.wait.append(...['M12 4v16M4 12h16', 'M7 4v16l13-8z', 'M12 4a8 8 0 1 0 .01 0z'].map(d => icon('0 0 24 24', d)));
+    const nx = el('span', 'nx'); nx.append(el('small', '', 'Next'), ui.nextName); ui.next.classList.add('nextup'); ui.next.prepend(ui.peek, nx); tl.append(word, ui.cat);
     tr.append(ui.sound, button('round shut', 'Close', () => close(), icon('0 0 24 24', 'M6 6l12 12M18 6L6 18')));
-    const br = el('div', 'hud br'); br.append(ui.love);
+    const br = el('div', 'hud br fades'); br.append(ui.love);
     panes = [makePane(), makePane()]; [cur, spare] = panes; place(spare, 1);
     const stack = el('div', 'stack'); stack.append(...panes.map(p => p.el));
     root.append(stack, ui.shade, ui.held, ui.wait, corner, br, lineBox, ud, tl, tr, ui.toast, ui.live);
-    root.addEventListener('pointerdown', e => { const slept = ui.root.classList.contains('idle') && e.pointerType !== 'mouse'; wake(); down(e); if (dragging) dragging.slept = slept; }); root.addEventListener('pointermove', drag); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
+    root.addEventListener('pointerdown', e => { const slept = eat = ui.root.classList.contains('idle'); if (e.pointerType === 'mouse' || !slept) wake(); down(e); if (dragging) dragging.slept = slept; }); root.addEventListener('pointermove', drag); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
+    root.addEventListener('click', e => { if (eat && e.detail) { e.preventDefault(); e.stopPropagation(); } eat = false; }, true);   /* the click that brings the buttons back presses none of them */
     root.addEventListener('wheel', onWheel, { passive: false }); root.addEventListener('keydown', onKey); root.addEventListener('focusin', wake);
     return root;
   }
   // iPhones have no full screen for pages, and on an iPad the pull-down that means "previous" here would leave it: there the page itself fills the screen
   function fullScreen() { const d = document.documentElement; if (d.requestFullscreen && !(own && navigator.maxTouchPoints > 1)) d.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (ui) wasFull = true; else document.exitFullscreen(); }).catch(() => {}); }
 
-  function open(c, tapped) {
+  function open(c, tapped, start, top) {
     if (ui) return;
+    first = /^\d+$/.test(start || '') ? start : ''; topOf = /^[a-z]+$/.test(top || '') ? top : '';
     opener = document.activeElement; title = document.title; started = held = muted = false; leftForSteam = moves = 0; wasFull = false;
     dispatchEvent(new Event('igw:swipe'));
     const root = build(), m = document.querySelector('meta[name=viewport]'); viewport = m.content; if (!viewport.includes('viewport-fit')) m.content += ',viewport-fit=cover';
@@ -372,7 +377,7 @@
     started = true; panes.forEach(({ video: v }) => { v.play().catch(() => {}); v.pause(); });
     fullScreen(); ui.root.classList.remove('asleep'); closeCard(); wake();
     if (list.length && cur.g) { words(cur.g, true); play(); } else choose(cat);
-    if (!keep(visit, 'igwSwiped')) { keep(visit, 'igwSwiped', '1'); setTimeout(() => { if (ui && !moves && !ui.card) toast(matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll or press the down arrow for the next one' : 'Swipe up for the next one', 4000); }, 1600); }
+    if (!keep(visit, 'igwSwiped')) { keep(visit, 'igwSwiped', '1'); setTimeout(() => { if (ui && !moves && !ui.card) toast(matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scroll for the next one. Click to bring the name and buttons back.' : 'Swipe up for the next one. Tap to bring the name and buttons back.', 4200); }, 1600); }
     ui.root.focus({ preventScroll: true });
   }
   function tearDown() {
@@ -391,11 +396,11 @@
 
   document.querySelectorAll('a[href*="swipe/?cat="]').forEach(a => a.addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault(); const c = new URL(a.href).searchParams.get('cat'); history.pushState({ swipe: true }, '', a.href); pushed = true; open(c, true); opener = a;
+    e.preventDefault(); const q = new URL(a.href).searchParams, c = q.get('cat'); history.pushState({ swipe: true }, '', a.href); pushed = true; open(c, true, q.get('start'), q.get('top')); opener = a;
   }));
   addEventListener('popstate', () => {
     const here = /\/swipe\/$/.test(location.pathname);
-    if (here && !ui) { pushed = true; open(new URLSearchParams(location.search).get('cat'), false); } else if (!here && ui) { pushed = false; tearDown(); }
+    if (here && !ui) { pushed = true; const q = new URLSearchParams(location.search); open(q.get('cat'), false, q.get('start'), q.get('top')); } else if (!here && ui) { pushed = false; tearDown(); }
   });
   document.addEventListener('visibilitychange', () => {
     if (!ui || !started) return;
@@ -410,5 +415,5 @@
   addEventListener('pagehide', () => { if (ui && panes) { cur.video.pause(); panes.forEach(p => p.hls && p.hls.stopLoad()); } });
   addEventListener('pageshow', e => { if (e.persisted && ui && started) { panes.forEach(p => p.hls && p.hls.startLoad(-1)); run(); } });
 
-  if (onOwnPage) open(new URLSearchParams(location.search).get('cat') || 'mix', false);
+  if (onOwnPage) { const q = new URLSearchParams(location.search); open(q.get('cat') || 'mix', false, q.get('start'), q.get('top')); }
 })();

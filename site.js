@@ -13,30 +13,31 @@
   const KEYS = Object.keys(SH);
   /* Particles: each symbol floats slowly around its own home point, glides away from the mouse (or finger),
      and is gently repelled by the logo, title, tagline and buttons. All forces are small, so it stays calm. */
-  const P = { mouseR: 120, mousePush: 0.55, wallGap: 14, wallPush: 0.09, spring: 0.006, damp: 0.95 };
+  const P = { mouseR: 130, mousePush: 1.1, wallGap: 14, wallPush: 0.09, spring: 0.011, damp: 0.94 };
+  function field(h) {
   let parts = [], walls = [], W = 0, HH = 0, mouse = null, raf = 0, visible = true, svgEl = null, S = 0;
 
   function measureWalls(h, H) {
     const rel = r => ({ l: r.left - H.left, t: r.top - H.top, r: r.right - H.left, b: r.bottom - H.top });
-    const img = h.querySelector('.brand img').getBoundingClientRect();
-    walls = [{ circle: true, x: img.left - H.left + img.width / 2, y: img.top - H.top + img.height / 2, rad: img.width / 2 }];
-    h.querySelectorAll('.hero .word, .tag, nav.links .nb').forEach(e => walls.push(rel(e.getBoundingClientRect())));
+    if (h.dataset.symbols === 'all') { walls = []; return; }      // the slim bar: everywhere, behind the words too
+    const img = h.querySelector('.brand img'), r = img && img.getBoundingClientRect();
+    walls = img ? [{ circle: true, x: r.left - H.left + r.width / 2, y: r.top - H.top + r.height / 2, rad: r.width / 2 }] : [];
+    h.querySelectorAll('.hero .word, [data-wall]').forEach(e => walls.push(rel(e.getBoundingClientRect())));
   }
 
   function deco() {
-    const h = document.querySelector('header'); svgEl = h && h.querySelector('.deco');
+    svgEl = h.querySelector('.deco');
     if (!svgEl) return;
     const H = h.getBoundingClientRect(); W = H.width; HH = H.height;
     measureWalls(h, H);
-    const hero = h.querySelector('.hero .ch'), fs = parseFloat(getComputedStyle(hero).fontSize) || 44;
-    S = fs / 84 / 2;
-    const cell = 251 * S, minD = cell * 0.62, R = 43 * S + 3, want = Math.round(W * HH / (cell * cell));
+    S = HH > 150 ? .34 : .19;
+    const cell = 251 * S, minD = cell * 0.6, R = 43 * S + 3, want = Math.round(W * HH / (cell * cell) * 1.5);
     let seed = 20261213; const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
     const free = (x, y) => walls.every(w => w.circle ? Math.hypot(x - w.x, y - w.y) > w.rad + R + 4
       : x < w.l - R - 4 || x > w.r + R + 4 || y < w.t - R - 4 || y > w.b + R + 4);
     const homes = [];
     for (let tries = 0; tries < 9000 && homes.length < want; tries++) {
-      const x = R + 10 + rand() * (W - 2 * R - 20), y = R + 10 + rand() * (HH - 2 * R - 20);
+      const x = R + 2 + rand() * (W - 2 * R - 4), y = R + 2 + rand() * (HH - 2 * R - 4);
       if (!free(x, y) || homes.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < minD * minD)) continue;
       homes.push([x, y]);
     }
@@ -44,7 +45,7 @@
       const k = KEYS[Math.floor(rand() * KEYS.length)], spin = rand();
       return { k, hx: x, hy: y, x, y, vx: 0, vy: 0, R,
         rot: k === 'eye' ? (spin - .5) * 40 : spin * 360,
-        ax: 6 + rand() * 8, ay: 6 + rand() * 8, w: 2 * Math.PI / (25 + rand() * 25), ph: rand() * 2 * Math.PI, tilt: 3 + rand() * 6 };
+        ax: 12 + rand() * 20, ay: 9 + rand() * 14, w: (rand() < .5 ? -1 : 1) * 2 * Math.PI / (6 + rand() * 7), ph: rand() * 2 * Math.PI, tilt: k === 'eye' ? 14 : 30 + rand() * 50 };
     });
     svgEl.setAttribute('viewBox', `0 0 ${W} ${HH}`);
     svgEl.innerHTML = parts.map(p => `<g>${SH[p.k]}</g>`).join('');
@@ -79,8 +80,9 @@
   function tick(ms) {
     raf = 0;
     if (!visible || document.hidden) return;
-    const t = ms / 1000;
+    const t = ms / 1000, wave = (t % 5.5) / 1.5 * (W + 200) - 100;                       // every 5.5 s a wave runs from left to right
     for (const p of parts) {
+      const wd = Math.abs(p.x - wave); if (wd < 80) { p.vy -= (1 - wd / 80) * .42; p.vx += (1 - wd / 80) * .16; }
       const tx = p.hx + Math.cos(p.w * t + p.ph) * p.ax, ty = p.hy + Math.sin(p.w * t + p.ph) * p.ay;   // slow loop
       p.vx += (tx - p.x) * P.spring; p.vy += (ty - p.y) * P.spring;
       if (mouse) {
@@ -96,7 +98,7 @@
     raf = requestAnimationFrame(tick);
   }
 
-  const hd = document.querySelector('header');
+  const hd = h;
   if (hd && !reduce) {
     const at = e => { const r = hd.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; };
     hd.addEventListener('pointermove', at, { passive: true });
@@ -108,6 +110,19 @@
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(deco, 80); });
   document.fonts ? document.fonts.ready.then(deco) : addEventListener('load', deco);
   deco();
+  }
+  document.querySelectorAll('[data-symbols]').forEach(field);
+
+  /* ---- the Submit button: it throws a few symbols when you touch it ---- */
+  if (!reduce) document.querySelectorAll('.submit, .swipe-me').forEach(b => b.addEventListener('pointerenter', () => {
+    const r = b.getBoundingClientRect();
+    for (let i = 0; i < 12; i++) {
+      const e = document.createElement('i'), a = Math.PI * 2 * i / 12 + Math.random() * .4, d = 46 + Math.random() * 46; e.className = 'spark';
+      e.innerHTML = `<svg viewBox="-45 -45 90 90">${SH[['plus', 'tri', 'ring'][i % 3]]}</svg>`; e.style.cssText = `left:${r.left + r.width / 2 + Math.cos(a) * r.width * .4}px;top:${r.top + r.height / 2}px`;
+      document.body.append(e);
+      e.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) rotate(${Math.random() * 540 - 270}deg) scale(1)`, opacity: 1, offset: .6 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d * 1.15}px),calc(-50% + ${Math.sin(a) * d + 40}px)) rotate(${Math.random() * 540 - 270}deg) scale(.4)`, opacity: 0 }], { duration: 850 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => e.remove();
+    }
+  }));
 
   /* ---- letters: now and then one hops, sometimes twice, sometimes a neighbour joins in, rarely all of them ---- */
   const chs = [...document.querySelectorAll('.hero .ch')];

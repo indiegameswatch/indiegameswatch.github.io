@@ -51,7 +51,7 @@ html.swiping{overflow:hidden}
 .swipe .updown{right:calc(var(--r) + 10px);top:50%;translate:0 -50%;display:none;gap:10px}
 @media(hover:hover) and (pointer:fine){.swipe .updown{display:grid}}
 .swipe .round:disabled{opacity:.35;cursor:default}
-.swipe .fades{transition:opacity .35s}.swipe.idle .fades:not(:focus-within){opacity:0}.swipe.idle .fades:not(:focus-within),.swipe.idle .fades:not(:focus-within)>*{pointer-events:none}
+.swipe .fades{transition:opacity .35s}.swipe.idle .fades:not(:has(:focus-visible)){opacity:0}.swipe.idle .fades:not(:has(:focus-visible)),.swipe.idle .fades:not(:has(:focus-visible))>*{pointer-events:none}
 .swipe.idle{cursor:none}
 .swipe .big{position:absolute;left:0;top:0;transform-origin:0 0;width:min(1100px,86%);pointer-events:none;font-weight:900;line-height:1.05;text-shadow:0 4px 26px #000d;overflow-wrap:anywhere}
 .swipe .big i{display:block;font-style:normal;color:#ffd60a;font-size:.38em;margin-bottom:.12em}
@@ -74,3 +74,39 @@ html.swiping{overflow:hidden}
   .swipe .tl{display:grid;gap:12px;justify-items:start}.swipe .menu{top:112px}}
 @media(max-height:480px){.swipe .menu{grid-template-columns:1fr 1fr;width:max-content;max-height:calc(100dvh - 90px)}
   .swipe .card-over{padding:78px 24px 56px;gap:9px}.swipe .card-over p{max-width:64ch}.swipe.asking .facts,.swipe.asking .chipsrow{display:none}.swipe.asking .name{-webkit-line-clamp:1}.swipe.asking .bl{bottom:var(--b)!important}.swipe .begin{width:84px;height:84px}.swipe .bl,.swipe .br{bottom:calc(var(--b) + 24px)}}
+
+/* ---------- the modern look: the picture glows, one clear block of words, solid keys in the house colours ---------- */
+.swipe{--ink:#14171d;--y:#ffd60a;--g:#2ee6a6}
+.swipe .pane{background:var(--ink)}.swipe .pane .soft{inset:-90px;filter:blur(60px) brightness(.62) saturate(1.7)}
+.swipe .shade{background:linear-gradient(#14171dcc,#14171d00 20%),radial-gradient(95% 70% at 0 100%,#14171df2 8%,#14171db8 42%,#14171d00 78%),linear-gradient(#14171d00 62%,#14171dd9)}
+.swipe .tl{align-items:center;gap:16px}.swipe .word{font-stretch:108%;letter-spacing:-.02em;text-shadow:none}
+.swipe .pickcat{min-height:46px;border-radius:12px;padding:0 15px;font-weight:850;background:var(--y);color:var(--ink);box-shadow:0 4px 0 #14171d99;transition:transform .4s var(--ease-spring-4)}.swipe .pickcat:hover{transform:translateY(-2px) rotate(-1.5deg)}.swipe .pickcat svg{transition:transform .3s}.swipe .pickcat[aria-expanded=true] svg{transform:rotate(180deg)}
+.swipe .menu{border-radius:16px;background:var(--ink);box-shadow:0 18px 50px #000c}.swipe .menu button{border-radius:10px;font-weight:800;font-size:16px}.swipe .menu [aria-current]{background:var(--y)}
+.swipe .round{width:48px;height:48px;border-radius:14px;background:#14171dd9;box-shadow:none;transition:background .2s,color .2s,transform .4s var(--ease-spring-4)}.swipe .round svg{stroke-width:2.6}.swipe .round:hover{background:#fff;color:var(--ink);transform:scale(1.07)}
+.swipe .bl{border:0;padding:0;max-width:min(760px,62vw);bottom:calc(var(--b) + 30px)}
+.swipe .chipsrow{margin:0 0 12px;gap:0}.swipe .chipsrow b{padding:8px 11px;border-radius:7px;font-size:14px;font-weight:900;background:var(--g);color:var(--ink);rotate:-2deg}.swipe .chipsrow b+b{margin-left:-2px;rotate:2deg;translate:0 2px}.swipe .chipsrow .fresh{background:var(--y);color:var(--ink);box-shadow:none}
+.swipe .name{font-size:clamp(28px,4.3vw,64px);line-height:1.02;font-stretch:108%;letter-spacing:-.035em;text-shadow:none;text-wrap:balance;padding-bottom:.06em}
+.swipe .facts{gap:4px 0;margin-top:10px;font-size:clamp(14px,1.15vw,17px);letter-spacing:0;text-shadow:none;color:#d5dae1;font-weight:650}.swipe .facts b{color:var(--y);font-weight:850}.swipe .facts span::before{content:"";display:inline-block;width:5px;height:5px;margin:0 11px 3px;border-radius:50%;background:#ffffff80}
+.swipe .br{width:auto;bottom:calc(var(--b) + 30px)}.swipe .love{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 20px 0 15px;border-radius:14px;background:var(--red);box-shadow:0 5px 0 #7d1422;transition:transform .4s var(--ease-spring-4),box-shadow .2s}.swipe .love svg,.swipe .love:hover svg{width:28px;height:28px;padding:0;border-radius:0;background:none;box-shadow:none;stroke-width:2.4;transform:none}.swipe .love span{font-size:17px;font-weight:900;text-shadow:none}
+.swipe .love:hover{transform:translateY(-3px) rotate(-1.5deg);box-shadow:0 8px 0 #7d1422}.swipe .love:active{transform:translateY(4px);box-shadow:0 1px 0 #7d1422}
+.swipe .updown{right:var(--r);gap:10px;justify-items:end}
+.swipe .nextup{position:relative;display:flex;align-items:center;gap:12px;width:auto;height:auto;min-height:64px;padding:8px 14px 8px 8px;text-align:left}.swipe .nextup svg{flex:none}.swipe .peek{flex:none;width:103px;height:48px;border-radius:8px;background:#333 center/cover}.swipe .peek[hidden]{display:none}.swipe .nx{display:block;width:118px}.swipe .nx small{display:block;font-size:12.5px;font-weight:700;opacity:.75}.swipe .nx b{display:block;font-size:14.5px;font-weight:850;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.swipe .nextup:hover{transform:translateY(2px) scale(1.02)}
+.swipe .line{left:0;right:0;bottom:0;height:26px}.swipe .line input{height:26px}.swipe .line input::-webkit-slider-runnable-track{height:6px;border-radius:0;margin-top:20px;transition:height .15s,margin .15s}.swipe .line input:hover::-webkit-slider-runnable-track,.swipe .line input:focus-visible::-webkit-slider-runnable-track{height:12px;margin-top:14px}.swipe .line input::-moz-range-track{height:6px;border-radius:0;translate:0 10px}
+.swipe .line input::-webkit-slider-thumb{width:4px;height:100%;margin:0;border-radius:0;background:#fff;box-shadow:none}.swipe .line input::-moz-range-thumb{width:4px;height:10px;border-radius:0;background:#fff;box-shadow:none;translate:0 10px}
+.swipe .wait{display:flex;gap:10px;width:auto;height:auto;margin:0;translate:-50% -50%;border:0;border-radius:16px;padding:15px 18px;background:#14171dd9;animation:none}.swipe .wait[hidden]{display:none}.swipe .wait svg{width:24px;height:24px;fill:none;stroke:var(--y);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;animation:swipe-hop .9s ease-in-out infinite}.swipe .wait svg:nth-child(2){stroke:var(--g);animation-delay:.12s}.swipe .wait svg:nth-child(3){stroke:var(--blue);animation-delay:.24s}
+@keyframes swipe-hop{0%,60%,100%{transform:none}30%{transform:translateY(-9px) rotate(14deg)}}
+.swipe .held{border-radius:26px;background:var(--red)}.swipe .begin{border-radius:30px;box-shadow:0 7px 0 #7d1422}.swipe .toast{border-radius:12px;background:#fff;color:var(--ink);font-weight:800;box-shadow:0 10px 30px #0008}.swipe .card-over{background:#14171de0}.swipe .card-over b{font-size:clamp(26px,3.6vw,46px);letter-spacing:-.03em;line-height:1.05}
+.swipe .big{text-shadow:0 4px 30px #000c;letter-spacing:-.035em}.swipe.asking .nextup{display:none}
+/* screens that are not wide: the picture is a card in the middle, the words stand under it */
+.swipe .fades{transition:opacity .5s}
+@media(max-aspect-ratio:14/10){
+  .swipe .pane img,.swipe .pane video{inset:50% var(--l) auto;width:calc(100% - var(--l) - var(--r));height:calc((100vw - var(--l) - var(--r))*.5625);translate:0 -50%;border-radius:18px;object-fit:cover}.swipe .pane video{object-fit:contain;background:#000}
+  .swipe .shade{background:linear-gradient(#14171d99,#14171d00 22%,#14171d00 62%,#14171de0)}}
+@media(orientation:portrait){.swipe .tl{display:flex}.swipe .menu{top:56px}}
+@media(max-width:700px) and (orientation:portrait){.swipe .tl{gap:12px}.swipe .pane img,.swipe .pane video{inset-inline:0;width:100%;height:56.25vw;border-radius:0}
+  .swipe .bl{left:var(--l);right:var(--r);max-width:none;bottom:calc(var(--b) + 100px)}.swipe .br{left:var(--l);right:var(--r);bottom:calc(var(--b) + 24px)}.swipe .love{justify-content:center}.swipe .name{font-size:clamp(28px,9vw,44px)}.swipe .round{width:46px;height:46px}}
+@media(max-width:480px){.swipe .word{font-size:0}.swipe .word i{font-size:25px;letter-spacing:-.02em}}
+@media(max-width:374px){.swipe .tr{gap:6px}.swipe .pickcat{padding:0 10px;font-size:14px}}
+@media(max-width:700px) and (max-height:640px) and (orientation:portrait){.swipe .chipsrow{display:none}.swipe .name{font-size:27px}.swipe .bl{bottom:calc(var(--b) + 88px)}}
+@media(max-height:480px){.swipe .nx,.swipe .peek{display:none!important}.swipe .nextup{min-height:48px;padding:0 12px}.swipe .name{font-size:26px}.swipe .bl,.swipe .br{bottom:calc(var(--b) + 16px)}}
+@media(prefers-reduced-motion:reduce){.swipe .wait svg{animation:none}}
